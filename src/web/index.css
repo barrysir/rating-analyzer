@@ -1,5 +1,24 @@
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+
+/* this is caused by Preflight,
+   which resets the default styles,
+   so this is not needed */
+/* @import "tailwindcss/preflight.css" layer(base); */
+
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* do a rename once i figure out what this css class's real purpose is */
+.my-icon {
+  width: 1em;
+  height: 1em;
+}
+
 /* 1. Use a more-intuitive box-sizing model */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -23,18 +42,31 @@ body {
 }
 
 /* 6. Improve media defaults */
-img, picture, video, canvas, svg {
+img,
+picture,
+video,
+canvas,
+svg {
   display: block;
   max-width: 100%;
 }
 
 /* 7. Inherit fonts for form controls */
-input, button, textarea, select {
+input,
+button,
+textarea,
+select {
   font: inherit;
 }
 
 /* 8. Avoid text overflows */
-p, h1, h2, h3, h4, h5, h6 {
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   overflow-wrap: break-word;
 }
 
@@ -42,30 +74,19 @@ p, h1, h2, h3, h4, h5, h6 {
 p {
   text-wrap: pretty;
 }
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   text-wrap: balance;
 }
 
 /*
   10. Create a root stacking context
 */
-#root, #__next {
+#root,
+#__next {
   isolation: isolate;
-}
-
-@layer theme, base, components, utilities;
-
-@import "tailwindcss/theme.css" layer(theme);
-
-/* this is caused by Preflight,
-   which resets the default styles,
-   so this is not needed */
-/* @import "tailwindcss/preflight.css" layer(base); */
-
-@import "tailwindcss/utilities.css" layer(utilities);
-
-/* do a rename once i figure out what this css class's real purpose is */
-.my-icon {
-  width: 1em;
-  height: 1em;
 }

@@ -1,45 +1,47 @@
-import { Component, createMemo, createEffect, mergeProps } from 'solid-js';
-import ApexCharts from 'apexcharts';
-import { onMount, onCleanup } from 'solid-js';
-import { unpackHistory } from './stores/stateStore';
-import { ChartDataType } from './stores/historyStore';
+import { createMemo, createEffect, mergeProps } from "solid-js";
+import ApexCharts from "apexcharts";
+import { onMount, onCleanup } from "solid-js";
+import { unpackHistory } from "./stores/stateStore";
+import type { ChartDataType } from "./stores/historyStore";
 
-export function RatingChart(incomingProps: { 
+export function RatingChart(incomingProps: {
   data: ChartDataType<any>;
   onClick?: (index: number) => void;
-  options?: {decimalPlaces?: number};
+  options?: { decimalPlaces?: number };
 }) {
   let chartRef: HTMLDivElement | undefined;
   let chart: ApexCharts | undefined;
 
   const defaultProps = {
-    options: {decimalPlaces: 2}
+    options: { decimalPlaces: 2 },
   };
   const props = mergeProps(defaultProps, incomingProps);
 
-  const seriesData = createMemo(() => Object.entries(props.data.plots).map(([, plotData]) => {
-    return {
-      name: plotData.name,
-      data: plotData.data.map((v, i) => ({
-        x: props.data.timestamps[i]!,
-        y: v,
-      })),
-    };
-  }));
+  const seriesData = createMemo(() =>
+    Object.entries(props.data.plots).map(([, plotData]) => {
+      return {
+        name: plotData.name,
+        data: plotData.data.map((v, i) => ({
+          x: props.data.timestamps[i]!,
+          y: v,
+        })),
+      };
+    }),
+  );
 
   const annotations = createMemo(() => {
     const xaxis: any[] = [];
 
     const { helpers } = unpackHistory();
-    
+
     let lastIndex = 0;
-    let lastFillColor = undefined;
+    let lastFillColor: string;
     for (let i = 1; i < props.data.timestamps.length; i++) {
-      const isLast = (i == props.data.timestamps.length-1);
+      const isLast = i === props.data.timestamps.length - 1;
 
       const version = props.data.version[i]!;
-      let fillColor = helpers.getVersion(version).plotBackgroundColor;
-      
+      const fillColor = helpers.getVersion(version).plotBackgroundColor;
+
       if (isLast || fillColor !== lastFillColor) {
         xaxis.push({
           x: props.data.timestamps[lastIndex],
@@ -51,32 +53,32 @@ export function RatingChart(incomingProps: {
         lastFillColor = fillColor;
       }
     }
-    
+
     return { xaxis };
   });
 
   let mouseDownTime: number;
 
   onMount(() => {
-    chartRef?.addEventListener('mousedown', () => {
-      mouseDownTime = new Date().getTime();
-    })
-  })
+    chartRef?.addEventListener("mousedown", () => {
+      mouseDownTime = Date.now();
+    });
+  });
 
   const chartOptions = createMemo(() => ({
     chart: {
-      type: 'line',
-      height: '100%',
+      type: "line",
+      height: "100%",
       animations: {
         enabled: false,
       },
       events: {
-        click: function(event, chartContext, config) {
-          const mouseUpTime = new Date().getTime();
-          if (mouseUpTime - mouseDownTime >= 200) { 
+        click: (event, chartContext, config) => {
+          const mouseUpTime = Date.now();
+          if (mouseUpTime - mouseDownTime >= 200) {
             console.log("Detected drag instead of click, ignoring chart click event");
             return;
-          } 
+          }
 
           // The index is null if clicking on the zoom buttons
           if (config.dataPointIndex === null) {
@@ -93,40 +95,38 @@ export function RatingChart(incomingProps: {
       },
     },
     title: {
-      text: 'Rating',
-      align: 'center',
+      text: "Rating",
+      align: "center",
     },
     xaxis: {
-      type: 'datetime',
+      type: "datetime",
       title: {
-        text: 'Date'
-      }
+        text: "Date",
+      },
     },
     yaxis: {
       title: {
-        text: 'Rating'
+        text: "Rating",
       },
       labels: {
-        formatter: function(val) {
-          return val.toFixed(props.options.decimalPlaces);
-        }
+        formatter: (val) => val.toFixed(props.options.decimalPlaces),
       },
     },
     stroke: {
-      curve: 'stepline',
-      width: 2
+      curve: "stepline",
+      width: 2,
     },
     markers: {
-      size: 0
+      size: 0,
     },
     tooltip: {
       shared: true,
       intersect: false,
       x: {
-        format: 'dd MMM yyyy'
-      }
+        format: "dd MMM yyyy",
+      },
     },
-    annotations: annotations()
+    annotations: annotations(),
   }));
 
   onMount(() => {
@@ -154,5 +154,5 @@ export function RatingChart(incomingProps: {
     }
   });
 
-  return <div ref={chartRef} style={{ width: '100%', height: '100%' }} />;
+  return <div ref={chartRef} style={{ width: "100%", height: "100%" }} />;
 }

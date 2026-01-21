@@ -1,27 +1,27 @@
 import type { ChartDb, ChartInfo } from "./ChartDb";
 
 export type BasicChart = {
-    id: string;
-    level: number;
-    maxPlatinumScore: number;
-    bells: number;
-    isLunatic: boolean;
-    isNew: boolean;
+  id: string;
+  level: number;
+  maxPlatinumScore: number;
+  bells: number;
+  isLunatic: boolean;
+  isNew: boolean;
 };
 
 export class BasicChartDb implements ChartDb {
-    getChart(chartId: string): ChartInfo | null {
-        throw new Error("getChart not implemented for BasicChartDb");
-    }
+  getChart(chartId: string): ChartInfo | null {
+    throw new Error("getChart not implemented for BasicChartDb");
+  }
 
-    getChartInfo(chart: BasicChart) {
-        return {
-            chartId: chart.id,
-            internalLevel: chart.level,
-            maxPlatinum: chart.maxPlatinumScore,
-            maxBells: chart.bells,
-            isLunatic: chart.isLunatic,
-            isNew: chart.isNew,
-        };
-    }
+  getChartInfo(chart: BasicChart) {
+    return {
+      chartId: chart.id,
+      internalLevel: chart.level,
+      maxPlatinum: chart.maxPlatinumScore,
+      maxBells: chart.bells,
+      isLunatic: chart.isLunatic,
+      isNew: chart.isNew,
+    };
+  }
 }

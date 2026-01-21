@@ -1,6 +1,6 @@
-import { OngekiRefreshCalculator } from '../rating/OngekiRefreshCalculator';
+import type { OngekiRefreshCalculator } from "../rating/OngekiRefreshCalculator";
 
-export class ImprovementRefreshTracker<Calc extends OngekiRefreshCalculator<any>> {
+export class ImprovementRefreshTracker<Calc extends OngekiRefreshCalculator<unknown>> {
   calc: Calc;
   best: { total: number; best: number; new: number; plat: number };
   last: { total: number; best: number; new: number; plat: number };
@@ -17,13 +17,13 @@ export class ImprovementRefreshTracker<Calc extends OngekiRefreshCalculator<any>
       best: calc.best.overallRating,
       new: calc.new.overallRating,
       plat: calc.plat.overallRating,
-    }
+    };
   }
 
   refresh(calc: Calc): FrameRating {
-    let now = this.snapshot(calc);
-    let best = this.best;
-    let changes = {} as FrameRating['changes'];
+    const now = this.snapshot(calc);
+    const best = this.best;
+    const changes = {} as FrameRating["changes"];
     let isImprovement = false;
 
     // general frame handling
@@ -59,15 +59,15 @@ export class ImprovementRefreshTracker<Calc extends OngekiRefreshCalculator<any>
 }
 
 export type FrameRating = {
-  total: number,
-  best: number,
-  new: number,
-  plat: number,
-  isImprovement: boolean,
+  total: number;
+  best: number;
+  new: number;
+  plat: number;
+  isImprovement: boolean;
   changes: {
-    total ?: number,
-    best ?: number,
-    new ?: number,
-    plat ?: number,
-  }
-}
+    total?: number;
+    best?: number;
+    new?: number;
+    plat?: number;
+  };
+};

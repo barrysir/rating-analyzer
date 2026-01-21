@@ -1,7 +1,7 @@
 export type KamaiUser = {
-    user: number,
-    game: string,
-    playtype: string,
+  user: number;
+  game: string;
+  playtype: string;
 };
 
 export type KamaiScore = {
@@ -19,7 +19,7 @@ export type KamaiScore = {
   chartID: string;
 };
 
-export type KamaiSong = { 
+export type KamaiSong = {
   altTitles: string[];
   artist: string;
   data: {
@@ -48,4 +48,3 @@ export type OngekiKamaiJudgements = {
   hit: number;
   miss: number;
 };
-

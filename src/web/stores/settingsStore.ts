@@ -1,6 +1,6 @@
-import { createStore } from 'solid-js/store';
+import { createStore } from "solid-js/store";
 import { Game, Mode } from "../types";
-import { VersionEnum } from "../versions";
+import type { VersionEnum } from "../versions";
 
 interface SettingsStore {
   decimalPlaces: number;
@@ -14,7 +14,7 @@ const [settings, setSettings] = createStore<SettingsStore>({
   decimalPlaces: 2,
   game: Game.ONGEKI,
   mode: Mode.ONGEKI,
-  version: 'MYT',
+  version: "MYT",
   showOnlyImprovements: false,
 });
 

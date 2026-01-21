@@ -1,176 +1,173 @@
 import type { ChartDb, ChartId } from "./chartdb/ChartDb";
 import type { AgeFrameSnapshot } from "./frames/AgeFrame";
-import { BestFrame, UndoScore as BestUndo, type BestFrameSnapshot } from "./frames/BestFrame";
-import { OngekiRecentFrame, UndoScore as RecentUndo } from "./frames/OngekiRecentFrame";
-import { lerp, type Prettify } from "./utils";
+import { BestFrame, type UndoScore as BestUndo, type BestFrameSnapshot } from "./frames/BestFrame";
+import { OngekiRecentFrame, type UndoScore as RecentUndo } from "./frames/OngekiRecentFrame";
+import { lerp } from "./utils";
 
 const technicalBonusLerp: [number, number][] = [
-    [1007500, 2],
-    [1000000, 1.5],
-    [ 990000, 1.0],
-    [ 970000, 0],
-    [ 900000, -4],
-    [ 800000, -6],
+  [1007500, 2],
+  [1000000, 1.5],
+  [990000, 1.0],
+  [970000, 0],
+  [900000, -4],
+  [800000, -6],
 ];
 
 function ratingTrunc(num: number) {
-    return Math.floor(num * 100) / 100;
+  return Math.floor(num * 100) / 100;
 }
 
 function technicalBonus(points: number) {
-    return lerp(points, technicalBonusLerp);
+  return lerp(points, technicalBonusLerp);
 }
 
-function scoreRating(points: number, level: number): {rating: number, algo: RatingAlgo} {
-    if (points >= 800000) {
-        let techBonus = ratingTrunc(technicalBonus(points));
-        let rating = Math.max(0, level + techBonus);
-        return {
-            rating: rating,
-            algo: {
-                level: level,
-                techBonus: {points, change: techBonus, total: rating},
-            }
-        };
-    }
-    let multiplier = Math.max(0, (points - 500000) / 300000);
-    let value1 = Math.max(0, (level - 6));
-    let value2 = value1 * multiplier;
+function scoreRating(points: number, level: number): { rating: number; algo: RatingAlgo } {
+  if (points >= 800000) {
+    const techBonus = ratingTrunc(technicalBonus(points));
+    const rating = Math.max(0, level + techBonus);
     return {
-        rating: ratingTrunc(value2),
-        algo: {
-            level: level,
-            techBonus: {points, change: -6, total: value1},
-            multiplier: {multiplier, total: value2},
-        }
+      rating: rating,
+      algo: {
+        level: level,
+        techBonus: { points, change: techBonus, total: rating },
+      },
     };
+  }
+  const multiplier = Math.max(0, (points - 500000) / 300000);
+  const value1 = Math.max(0, level - 6);
+  const value2 = value1 * multiplier;
+  return {
+    rating: ratingTrunc(value2),
+    algo: {
+      level: level,
+      techBonus: { points, change: -6, total: value1 },
+      multiplier: { multiplier, total: value2 },
+    },
+  };
 }
 
 // --------------------------------------
 
 export type RatingAlgo = {
-    level: number,
-    techBonus: {points: number, change: number, total: number},
-    multiplier?: {multiplier: number, total: number},
-}
+  level: number;
+  techBonus: { points: number; change: number; total: number };
+  multiplier?: { multiplier: number; total: number };
+};
 
-type WithExtra<Extra, T> = T & (Extra extends undefined ? {} : {extra: Extra});
+type WithExtra<Extra, T> = Extra extends undefined ? T : T & { extra: Extra };
 
-type OngekiScore<Extra> = WithExtra<Extra, { points: number; rating: number; }>;
+type OngekiScore<Extra> = WithExtra<Extra, { points: number; rating: number }>;
 
 type UndoScore<Extra> = {
-    rating: number;
-    algo: RatingAlgo;
-    undo: InnerUndoScore<Extra>;
+  rating: number;
+  algo: RatingAlgo;
+  undo: InnerUndoScore<Extra>;
 };
 
 type InnerUndoScore<Extra> = {
-    best?: BestUndo<OngekiScore<Extra>>; 
-    new?: BestUndo<OngekiScore<Extra>>; 
-    naive: BestUndo<OngekiScore<Extra>>;
-    recent: RecentUndo<OngekiScore<Extra>>;
+  best?: BestUndo<OngekiScore<Extra>>;
+  new?: BestUndo<OngekiScore<Extra>>;
+  naive: BestUndo<OngekiScore<Extra>>;
+  recent: RecentUndo<OngekiScore<Extra>>;
 };
 
 export type OngekiCalculatorSnapshot<Extra> = {
-    best: BestFrameSnapshot<Extra>,
-    new: BestFrameSnapshot<Extra>,
-    naive: BestFrameSnapshot<Extra>,
-    recent: AgeFrameSnapshot<Extra>,
-}
+  best: BestFrameSnapshot<Extra>;
+  new: BestFrameSnapshot<Extra>;
+  naive: BestFrameSnapshot<Extra>;
+  recent: AgeFrameSnapshot<Extra>;
+};
 
 export class OngekiCalculator<Extra = undefined> {
-    db: ChartDb;
-    best: BestFrame<OngekiScore<Extra>>;
-    new: BestFrame<OngekiScore<Extra>>;
-    naive: BestFrame<OngekiScore<Extra>>;
-    recent: OngekiRecentFrame<OngekiScore<Extra>>;
+  db: ChartDb;
+  best: BestFrame<OngekiScore<Extra>>;
+  new: BestFrame<OngekiScore<Extra>>;
+  naive: BestFrame<OngekiScore<Extra>>;
+  recent: OngekiRecentFrame<OngekiScore<Extra>>;
 
-    constructor(db: ChartDb) {
-        this.db = db;
-        this.best = new BestFrame(30);
-        this.new = new BestFrame(15);
-        this.naive = new BestFrame(45);
-        this.recent = new OngekiRecentFrame(10, 30);
+  constructor(db: ChartDb) {
+    this.db = db;
+    this.best = new BestFrame(30);
+    this.new = new BestFrame(15);
+    this.naive = new BestFrame(45);
+    this.recent = new OngekiRecentFrame(10, 30);
+  }
+
+  static create<Extra>() {
+    return (db: ChartDb) => new OngekiCalculator<Extra>(db);
+  }
+
+  makeSnapshot(): OngekiCalculatorSnapshot<OngekiScore<Extra>> {
+    return {
+      best: this.best.makeSnapshot(),
+      new: this.new.makeSnapshot(),
+      naive: this.naive.makeSnapshot(),
+      recent: this.recent.makeSnapshot(),
+    };
+  }
+
+  loadSnapshot(snapshot: OngekiCalculatorSnapshot<OngekiScore<Extra>>) {
+    this.best.loadSnapshot(snapshot.best);
+    this.new.loadSnapshot(snapshot.new);
+    this.naive.loadSnapshot(snapshot.naive);
+    this.recent.loadSnapshot(snapshot.recent);
+  }
+
+  addScore(score: WithExtra<Extra, { points: number }>, chart: ChartId): UndoScore<Extra> | null {
+    const chartData = this.db.getChart(chart);
+    if (chartData === null) {
+      return null;
+    }
+    const { internalLevel: level, chartId: id, isNew, isLunatic } = chartData;
+
+    const { rating, algo: info } = scoreRating(score.points, level);
+
+    const entry = { points: score.points, rating } as OngekiScore<Extra>;
+    if ("extra" in score) {
+      // @ts-expect-error
+      entry.extra = score.extra;
     }
 
-    static create<Extra>() {
-        return function (db: ChartDb) { return new OngekiCalculator<Extra>(db); };
+    const undo: InnerUndoScore<Extra> = {
+      naive: this.naive.addScore(entry, id),
+      recent: this.recent.addScore(entry, { chartId: id, isLunatic }),
+    };
+
+    if (isNew) {
+      undo.new = this.new.addScore(entry, id);
+    } else {
+      undo.best = this.best.addScore(entry, id);
     }
 
-    makeSnapshot(): OngekiCalculatorSnapshot<OngekiScore<Extra>> {
-        return {
-            best: this.best.makeSnapshot(),
-            new: this.new.makeSnapshot(),
-            naive: this.naive.makeSnapshot(),
-            recent: this.recent.makeSnapshot(),
-        }
+    return { rating, algo: info, undo };
+  }
+
+  undoScore(undo_: UndoScore<Extra> | null) {
+    if (undo_ === null) {
+      return;
     }
-
-    loadSnapshot(snapshot: OngekiCalculatorSnapshot<OngekiScore<Extra>>) {
-        this.best.loadSnapshot(snapshot.best);
-        this.new.loadSnapshot(snapshot.new);
-        this.naive.loadSnapshot(snapshot.naive);
-        this.recent.loadSnapshot(snapshot.recent);
+    const undo = undo_.undo;
+    if ("new" in undo) {
+      this.new.undoScore(undo.new!);
     }
-
-    addScore(score: WithExtra<Extra, {points: number}>, chart: ChartId): UndoScore<Extra> | null {
-        let chartData = this.db.getChart(chart);
-        if (chartData === null) {
-            return null;
-        }
-        let { internalLevel: level, chartId: id, isNew, isLunatic } = chartData;
-
-        let {rating, algo: info} = scoreRating(score.points, level);
-        
-        const entry = { points: score.points, rating } as OngekiScore<Extra>;
-        if ('extra' in score) {
-            // @ts-expect-error
-            entry.extra = score.extra; 
-        }
-
-        let undo: InnerUndoScore<Extra> = {
-            naive: this.naive.addScore(entry, id),
-            recent: this.recent.addScore(entry, {chartId: id, isLunatic}),
-        };
-        
-        if (isNew) {
-            undo.new = this.new.addScore(entry, id);
-        } else {
-            undo.best = this.best.addScore(entry, id);
-        }
-        
-        return {rating, algo: info, undo};
+    if ("best" in undo) {
+      this.best.undoScore(undo.best!);
     }
+    this.naive.undoScore(undo.naive);
+    this.recent.undoScore(undo.recent);
+  }
 
-    undoScore(undo_: UndoScore<Extra> | null) {
-        if (undo_ === null) { 
-            return; 
-        }
-        let undo = undo_.undo;
-        if ('new' in undo) { this.new.undoScore(undo.new!); }
-        if ('best' in undo) { this.best.undoScore(undo.best!); }
-        this.naive.undoScore(undo.naive);
-        this.recent.undoScore(undo.recent);
-    }
+  get overallRating() {
+    return (
+      (this.best.totalRating + this.new.totalRating + this.recent.totalRating) / (30 + 15 + 10)
+    );
+  }
 
-    get overallRating() {
-        return (
-            this.best.totalRating
-            + this.new.totalRating
-            + this.recent.totalRating
-        ) / (30 + 15 + 10);
-    }
+  get overallNoRecentRating() {
+    return (this.best.totalRating + this.new.totalRating) / (30 + 15);
+  }
 
-    get overallNoRecentRating() {
-        return (
-            this.best.totalRating
-            + this.new.totalRating
-        ) / (30 + 15);
-    }
-
-    get overallNaiveRating() {
-        return (
-            this.naive.totalRating
-        ) / 45;
-    }
+  get overallNaiveRating() {
+    return this.naive.totalRating / 45;
+  }
 }

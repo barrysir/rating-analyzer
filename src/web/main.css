@@ -1,24 +1,24 @@
 button {
-    cursor: pointer; 
-    display: flex; 
-    align-items: center; 
-    justify-content: center;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 * {
-    font-family: Helvetica, 'Segoe UI', Arial, Helvetica, sans-serif;
+  font-family: Helvetica, "Segoe UI", Arial, sans-serif;
 }
 
 :root {
-    /* 
+  /* 
     TODO: Since I changed the layout adding a window border around the tabs, 
     update this layout to make sense again 
     (don't want to fix it now in case I change it again and have to redo it) 
     */
-    --tab-border: 1px;
-    --tab-padding: 4px;
+  --tab-border: 1px;
+  --tab-padding: 4px;
 
-    /*
+  /*
     The entire tab has a border underneath it.
      - The active tab gets pulled down, covering the border
           position: relative; and top: ();
@@ -28,58 +28,57 @@ button {
 }
 
 [data-scope="tabs"][data-part="list"] {
-    display: flex;
-    background: #ffffff;
-    /* border-bottom: var(--tab-border) solid #eee; */
-    padding-left: 8px;
+  display: flex;
+  background: #ffffff;
+  /* border-bottom: var(--tab-border) solid #eee; */
+  padding-left: 8px;
 }
 
 [data-scope="tabs"][data-part="trigger"][data-selected=""] {
-    border-color: #ddd;
-    top: var(--tab-border);
-    padding-bottom: calc(var(--tab-padding) + var(--tab-border));
+  border-color: #ddd;
+  top: var(--tab-border);
+  padding-bottom: calc(var(--tab-padding) + var(--tab-border));
 }
 
 [data-scope="tabs"][data-part="trigger"] {
-    border: 1px solid transparent;
-    border-radius: 4px 4px 0 0;
-    border-bottom: none;
+  border: 1px solid transparent;
+  border-radius: 4px 4px 0 0;
+  border-bottom: none;
 
-    font-size: 0.8em;
-    font-weight: bold;
-    
-    padding: var(--tab-padding) 10px;
-    
-    cursor: pointer;
+  font-size: 0.8em;
+  font-weight: bold;
 
-    background: #ffffff;
-    position: relative;
+  padding: var(--tab-padding) 10px;
+
+  cursor: pointer;
+
+  background: #ffffff;
+  position: relative;
 }
 
 /* [data-scope="tabs"][data-part="trigger"]:hover {
     background: #f9f9f9;
 } */
 
-
 .ellipsis-animation:after {
   overflow: hidden;
   display: inline-block;
-  vertical-align: bottom;  
+  vertical-align: bottom;
   animation: ellipsis 2000ms infinite;
-  content: '\00a0\00a0\00a0';
+  content: "\00a0\00a0\00a0";
 }
 
 @keyframes ellipsis {
-    0% {
-        content: '\00a0\00a0\00a0';
-    }
-    25% {
-        content: '.\00a0\00a0';
-    }
-    50% {
-        content: '..\00a0';
-    }
-    75% {
-        content: '...';
-    }
+  0% {
+    content: "\00a0\00a0\00a0";
+  }
+  25% {
+    content: ".\00a0\00a0";
+  }
+  50% {
+    content: "..\00a0";
+  }
+  75% {
+    content: "...";
+  }
 }

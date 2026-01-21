@@ -1,5 +1,5 @@
 import { dateToUnix } from "../rating/utils";
-import { VersionInformation } from "./stores/historyStore";
+import type { VersionInformation } from "./stores/historyStore";
 
 const COLORS = {
   red: "oklch(0.753 0.1642 27.58)",
@@ -11,20 +11,20 @@ const COLORS = {
 };
 const VERSION_MYT = [
   {
-    name: 'bright',
-    version: 'bright',
+    name: "bright",
+    version: "bright",
     timestamp: 0,
     plotBackgroundColor: COLORS.red,
   },
   {
-    name: 'bright MEMORY Act.2',
-    version: 'bright MEMORY Act.2',
+    name: "bright MEMORY Act.2",
+    version: "bright MEMORY Act.2",
     timestamp: dateToUnix(new Date("2023-10-31")),
     plotBackgroundColor: COLORS.yellow,
   },
   {
-    name: 'bright MEMORY Act.3',
-    version: 'bright MEMORY Act.3',
+    name: "bright MEMORY Act.3",
+    version: "bright MEMORY Act.3",
     timestamp: dateToUnix(new Date("2025-04-27")),
     plotBackgroundColor: COLORS.blue,
   },
@@ -36,12 +36,11 @@ function makeVersion(name: string, color: string): VersionInformation[] {
       version: name,
       timestamp: 0,
       plotBackgroundColor: color,
-    } as VersionInformation
+    } as VersionInformation,
   ];
 }
 // need an ordering too
 // so i need an enum which 1) is ordered 2) has an internal value, display value, and a makeVersion() associated
-
 
 export const AVAILABLE_ONGEKI_VERSIONS = [
   ["MYT", VERSION_MYT],

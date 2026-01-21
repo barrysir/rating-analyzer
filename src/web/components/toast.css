@@ -16,7 +16,7 @@
   }
 }
 
-[data-scope='toast'][data-part='root'] {
+[data-scope="toast"][data-part="root"] {
   background: white;
   border-radius: 4px;
   padding: 8px 12px;
@@ -41,7 +41,7 @@
     box-shadow 200ms;
   transition-timing-function: cubic-bezier(0.21, 1.02, 0.73, 1);
 
-  &[data-state='closed'] {
+  &[data-state="closed"] {
     transition:
       translate 400ms,
       scale 400ms,
@@ -50,7 +50,7 @@
   }
 }
 
-[data-scope='toast'][data-part='close-trigger'] {
+[data-scope="toast"][data-part="close-trigger"] {
   position: absolute;
   right: 8px;
   top: 8px;
@@ -68,37 +68,37 @@
   }
 }
 
-[data-scope='toast'][data-part='title'] {
+[data-scope="toast"][data-part="title"] {
   display: flex;
   align-items: center;
   gap: 12px;
   font-weight: bold;
 }
 
-[data-scope='toast'][data-part='root'][data-type='error'] {
+[data-scope="toast"][data-part="root"][data-type="error"] {
   background: var(--color-red-100);
   color: black;
 }
 
-[data-scope='toast'][data-part='root'][data-type='info'] {
+[data-scope="toast"][data-part="root"][data-type="info"] {
   background: var(--color-orange-100);
   color: black;
 }
 
-[data-scope='toast'][data-part='root'][data-type='warning'] {
+[data-scope="toast"][data-part="root"][data-type="warning"] {
   background: var(--color-orange-100);
 }
 
-[data-scope='toast'][data-part='root'][data-type='success'] {
+[data-scope="toast"][data-part="root"][data-type="success"] {
   background: var(--color-green-100);
   color: black;
 }
 
-[data-scope='toast'] .spinner {
+[data-scope="toast"] .spinner {
   animation: spin 1s linear infinite;
 }
 
-[data-scope='toast'][data-part='progressbar'] {
+[data-scope="toast"][data-part="progressbar"] {
   height: 4px;
   background: rgb(116, 116, 116);
   width: 100%;
@@ -109,16 +109,16 @@
   animation-fill-mode: forwards;
 }
 
-[data-scope='toast'][data-part='progressbar'][data-type='loading'] {
+[data-scope="toast"][data-part="progressbar"][data-type="loading"] {
   animation-name: none;
 }
 
 @media (max-width: 640px) {
-  [data-scope='toast'][data-part='group'] {
+  [data-scope="toast"][data-part="group"] {
     width: 100%;
   }
 
-  [data-scope='toast'][data-part='root'] {
+  [data-scope="toast"][data-part="root"] {
     inset-inline: 0;
     width: calc(100% - var(--gap) * 2);
   }

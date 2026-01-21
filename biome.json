@@ -19,17 +19,17 @@
     "enabled": true,
     "rules": {
       "recommended": true,
-	  "correctness": {
-		"noUnusedImports": "on",
-		"noUnusedVariables": "off",
-		"noUnusedFunctionParameters": "off"
-	  },
+      "correctness": {
+        "noUnusedImports": "on",
+        "noUnusedVariables": "off",
+        "noUnusedFunctionParameters": "off"
+      },
       "style": {
         "noNonNullAssertion": "off"
       },
-	  "a11y": {
-		"useButtonType": "off"
-	  }
+      "a11y": {
+        "useButtonType": "off"
+      }
     }
   },
   "javascript": {

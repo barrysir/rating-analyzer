@@ -1,4 +1,4 @@
-import { OngekiCalculator } from '../rating/OngekiCalculator';
+import type { OngekiCalculator } from "../rating/OngekiCalculator";
 
 /*
 On each score, I want to show check if it improved
@@ -41,13 +41,13 @@ export class ImprovementTracker<Score> {
       best: calc.best.overallRating,
       new: calc.new.overallRating,
       recent: calc.recent.overallRating,
-    }
+    };
   }
 
   refresh(calc: OngekiCalculator<Score>): FrameRating {
-    let now = this.snapshot(calc);
-    let best = this.best;
-    let changes = {} as FrameRating['changes'];
+    const now = this.snapshot(calc);
+    const best = this.best;
+    const changes = {} as FrameRating["changes"];
     let isImprovement = false;
 
     // general frame handling
@@ -88,17 +88,17 @@ export class ImprovementTracker<Score> {
 }
 
 export type FrameRating = {
-  total: number,
-  best: number,
-  new: number,
-  recent: number,
-  maxRecent: number,
-  isImprovement: boolean,
+  total: number;
+  best: number;
+  new: number;
+  recent: number;
+  maxRecent: number;
+  isImprovement: boolean;
   changes: {
-    total ?: number,
-    best ?: number,
-    new ?: number,
-    recent ?: number,
-    maxRecent ?: number,
-  }
-}
+    total?: number;
+    best?: number;
+    new?: number;
+    recent?: number;
+    maxRecent?: number;
+  };
+};

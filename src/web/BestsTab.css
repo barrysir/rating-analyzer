@@ -1,8 +1,8 @@
 :root {
-    --border-radius: 6px;
+  --border-radius: 6px;
 }
 
-[data-scope='floating-panel'] button {
+[data-scope="floating-panel"] button {
   appearance: none;
   border: 1px solid rgb(170, 168, 168);
   border-radius: 2px;
@@ -10,7 +10,7 @@
   padding: 0;
 }
 
-[data-scope='floating-panel'][data-part='content'] {
+[data-scope="floating-panel"][data-part="content"] {
   box-shadow:
     rgba(0, 0, 0, 0.28) 0px 16px 18px 0px,
     rgba(0, 0, 0, 0.12) 0px 4px 16px 0px;
@@ -31,7 +31,7 @@
   }
 }
 
-[data-scope='floating-panel'][data-part='body'] {
+[data-scope="floating-panel"][data-part="body"] {
   position: relative;
   overflow: auto;
   flex: 1 1 auto;
@@ -43,7 +43,7 @@
   border-bottom-right-radius: var(--border-radius);
 }
 
-[data-scope='floating-panel'][data-part='header'] {
+[data-scope="floating-panel"][data-part="header"] {
   padding-block: 4px;
   padding-inline: 6px;
   background-color: #f5f5f5;
@@ -56,7 +56,7 @@
   border-top-right-radius: var(--border-radius);
 }
 
-[data-scope='floating-panel'][data-part='header'] button {
+[data-scope="floating-panel"][data-part="header"] button {
   width: 24px;
   height: 24px;
   display: inline-flex;
@@ -70,31 +70,31 @@
   }
 }
 
-[data-scope='floating-panel'][data-part='trigger-group'] {
+[data-scope="floating-panel"][data-part="trigger-group"] {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-[data-scope='floating-panel'][data-part='resize-trigger'] {
+[data-scope="floating-panel"][data-part="resize-trigger"] {
   background-color: transparent; /* rgba(154, 18, 18, 0.396); */
 
-  &[data-axis='n'],
-  &[data-axis='s'] {
+  &[data-axis="n"],
+  &[data-axis="s"] {
     height: 6px;
     max-width: 90%;
   }
 
-  &[data-axis='e'],
-  &[data-axis='w'] {
+  &[data-axis="e"],
+  &[data-axis="w"] {
     width: 6px;
     max-height: 90%;
   }
 
-  &[data-axis='ne'],
-  &[data-axis='nw'],
-  &[data-axis='se'],
-  &[data-axis='sw'] {
+  &[data-axis="ne"],
+  &[data-axis="nw"],
+  &[data-axis="se"],
+  &[data-axis="sw"] {
     width: 10px;
     height: 10px;
   }

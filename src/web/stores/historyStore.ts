@@ -1,15 +1,17 @@
-import { createMutable, createStore } from 'solid-js/store';
-import { UserScoreDatabase } from '../../UserScoreDatabase';
-import { createHistory, HistoryType } from '../Temp';
-import { batch } from 'solid-js';
-import { RatingAlgo as OngekiScoreAlgo } from '../../rating/OngekiCalculator';
-import { KamaiScore } from "../../get-kamai/kamai-types";
-import { FrameRating as OngekiFrameRating } from '../ImprovementTracker';
-import { FrameRating as RefreshFrameRating } from '../ImprovementRefreshTracker';
-import { Mode } from "../types";
-import { RefreshPlatScoreAlgo, RefreshTechScoreAlgo } from '../../rating/OngekiRefreshCalculator';
-import { ChartId } from '../../rating/chartdb/ChartDb';
-import { SongData } from '../../rating/data/SongData';
+import { createMutable } from "solid-js/store";
+import type { UserScoreDatabase } from "../../UserScoreDatabase";
+import { createHistory, type HistoryType } from "../Temp";
+import type { RatingAlgo as OngekiScoreAlgo } from "../../rating/OngekiCalculator";
+import type { KamaiScore } from "../../get-kamai/kamai-types";
+import type { FrameRating as OngekiFrameRating } from "../ImprovementTracker";
+import type { FrameRating as RefreshFrameRating } from "../ImprovementRefreshTracker";
+import type { Mode } from "../types";
+import type {
+  RefreshPlatScoreAlgo,
+  RefreshTechScoreAlgo,
+} from "../../rating/OngekiRefreshCalculator";
+import type { ChartId } from "../../rating/chartdb/ChartDb";
+import type { SongData } from "../../rating/data/SongData";
 
 export type OngekiJudgements = {
   cbreak: number;
@@ -18,38 +20,38 @@ export type OngekiJudgements = {
   miss: number;
   damage: number;
   bells: number;
-}
+};
 
 export type ExtendedScore<M extends Mode> = {
   chartId: ChartId;
-  attemptNumber: number;  // The number of times this chart has been played before this time: Attempt #0, Attempt #1, etc.
+  attemptNumber: number; // The number of times this chart has been played before this time: Attempt #0, Attempt #1, etc.
   rating: number;
   points: number;
   timeAchieved: number;
   kamai: KamaiScore;
-  totalJudgements: number;    // used for completion percentage
-} & (
-  M extends Mode.ONGEKI ? {
-    algo: OngekiScoreAlgo,
-    judgements: OngekiJudgements,
-  } :
-  M extends Mode.REFRESH ? {
-    platRating: number,
-    platScore: number,
-    techAlgo: RefreshTechScoreAlgo,
-    platAlgo: RefreshPlatScoreAlgo,
-    judgements: OngekiJudgements,
-  } :
-  never
-);
+  totalJudgements: number; // used for completion percentage
+} & (M extends Mode.ONGEKI
+  ? {
+      algo: OngekiScoreAlgo;
+      judgements: OngekiJudgements;
+    }
+  : M extends Mode.REFRESH
+    ? {
+        platRating: number;
+        platScore: number;
+        techAlgo: RefreshTechScoreAlgo;
+        platAlgo: RefreshPlatScoreAlgo;
+        judgements: OngekiJudgements;
+      }
+    : never);
 
 export type VersionInformation = {
-    name: string;
-    version: string;
-    timestamp: number;
-    pointId: number;
-    plotBackgroundColor: string;
-  };
+  name: string;
+  version: string;
+  timestamp: number;
+  pointId: number;
+  plotBackgroundColor: string;
+};
 
 type PlotData = {
   name: string;
@@ -57,27 +59,28 @@ type PlotData = {
 };
 
 type OngekiPlots = {
-  maxRating: PlotData,
-  naiveRating: PlotData,
-  overallRating: PlotData,
+  maxRating: PlotData;
+  naiveRating: PlotData;
+  overallRating: PlotData;
 };
 
-type PlotDataAsdf<M extends Mode> = 
-    M extends Mode.ONGEKI ? OngekiPlots :
-    M extends Mode.REFRESH ? OngekiPlots :
-    never;
-
+type PlotDataAsdf<M extends Mode> = M extends Mode.ONGEKI
+  ? OngekiPlots
+  : M extends Mode.REFRESH
+    ? OngekiPlots
+    : never;
 
 export type ChartDataType<M extends Mode> = {
-    timestamps: number[];
-    version: number[];
-    plots: PlotDataAsdf<M>;
+  timestamps: number[];
+  version: number[];
+  plots: PlotDataAsdf<M>;
 };
 
-export type FrameRating<M extends Mode> =
-    M extends Mode.ONGEKI ? OngekiFrameRating :
-    M extends Mode.REFRESH ? RefreshFrameRating :
-    never;
+export type FrameRating<M extends Mode> = M extends Mode.ONGEKI
+  ? OngekiFrameRating
+  : M extends Mode.REFRESH
+    ? RefreshFrameRating
+    : never;
 
 export type VersionImproveRenderData<M extends Mode> = {
   versionId: number;
@@ -88,7 +91,7 @@ export type VersionImproveRenderData<M extends Mode> = {
   }[];
 };
 
-type PersonalBestType = ReturnType<typeof createHistory>['bests'];
+type PersonalBestType = ReturnType<typeof createHistory>["bests"];
 
 export type HistoryStore<M extends Mode> = {
   history: HistoryType<M>;
@@ -101,7 +104,7 @@ export type HistoryStore<M extends Mode> = {
   versions: VersionInformation[];
   pointId: number;
   chartData: ChartDataType<M>;
-}
+};
 
 // const [history, setHistory] = createStore<HistoryStore<Mode.ONGEKI> | HistoryStore<Mode.REFRESH>>({
 //   history: null,
@@ -110,7 +113,7 @@ export type HistoryStore<M extends Mode> = {
 //   improves: [],
 //   versions: [],
 //   pointId: 0,
-//   chartData: {    
+//   chartData: {
 //     timestamps: [] as number[],
 //     overallRating: [] as number[],
 //     naiveRating: [] as number[],
@@ -119,8 +122,20 @@ export type HistoryStore<M extends Mode> = {
 //   },
 // });
 
-export function initializeHistory<M extends Mode>(scoredb: UserScoreDatabase, db: SongData, mode: M, versions: VersionInformation[], options: Parameters<typeof createHistory>[4]): HistoryStore<M> {
-  let {history, bests, improves, scores, chartData} = createHistory(scoredb, db, mode, versions, options);
+export function initializeHistory<M extends Mode>(
+  scoredb: UserScoreDatabase,
+  db: SongData,
+  mode: M,
+  versions: VersionInformation[],
+  options: Parameters<typeof createHistory>[4],
+): HistoryStore<M> {
+  const { history, bests, improves, scores, chartData } = createHistory(
+    scoredb,
+    db,
+    mode,
+    versions,
+    options,
+  );
   return {
     bests,
     improves,
@@ -142,4 +157,3 @@ export function initializeHistory<M extends Mode>(scoredb: UserScoreDatabase, db
   //   setHistory('pointId', history.currentIndex);
   // });
 }
-

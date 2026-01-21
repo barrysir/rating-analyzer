@@ -1,5 +1,5 @@
 import { createStore } from "solid-js/store";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "solid-js";
 
 export interface Warning {
   id: string;

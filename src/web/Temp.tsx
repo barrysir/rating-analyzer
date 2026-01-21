@@ -1,35 +1,40 @@
-import { UserScoreDatabase } from '../UserScoreDatabase';
-import { RatingHistory } from '../rating/RatingHistory';
-import { OngekiCalculator } from '../rating/OngekiCalculator';
-import { HistoricalChartDb } from '../rating/chartdb/HistoricalChartDb';
-import { SongData } from '../rating/data/SongData';
-import { BellLamp, ClearLamp, OngekiDifficulty } from '../rating/data-types';
-import { VersionChangeHistory } from '../rating/VersionChangeHistory';
-import { PersonalBests } from '../rating/PersonalBests';
-import { ImprovementTracker } from './ImprovementTracker';
-import { OngekiRefreshCalculator } from '../rating/OngekiRefreshCalculator';
-import { ImprovementRefreshTracker } from './ImprovementRefreshTracker';
-import { ChartDataType, ExtendedScore, HistoryStore, VersionImproveRenderData, VersionInformation } from './stores/historyStore';
+import type { UserScoreDatabase } from "../UserScoreDatabase";
+import { OngekiCalculator } from "../rating/OngekiCalculator";
+import { HistoricalChartDb } from "../rating/chartdb/HistoricalChartDb";
+import type { SongData } from "../rating/data/SongData";
+import { BellLamp, ClearLamp, type OngekiDifficulty } from "../rating/data-types";
+import { VersionChangeHistory } from "../rating/VersionChangeHistory";
+import { PersonalBests } from "../rating/PersonalBests";
+import { ImprovementTracker } from "./ImprovementTracker";
+import { OngekiRefreshCalculator } from "../rating/OngekiRefreshCalculator";
+import { ImprovementRefreshTracker } from "./ImprovementRefreshTracker";
+import type {
+  ChartDataType,
+  ExtendedScore,
+  HistoryStore,
+  VersionImproveRenderData,
+  VersionInformation,
+} from "./stores/historyStore";
 import { Mode } from "./types";
-import { ChartId } from '../rating/chartdb/ChartDb';
-import { addWarning } from './stores/warningStore';
-import { KamaiScore } from "../get-kamai/kamai-types";
+import type { ChartId } from "../rating/chartdb/ChartDb";
+import { addWarning } from "./stores/warningStore";
+import type { KamaiScore } from "../get-kamai/kamai-types";
 
 function calculateMaxOngekiRating(db: HistoricalChartDb) {
   // Returns a calculator
-  let ongeki = new OngekiCalculator(db);
+  const ongeki = new OngekiCalculator(db);
 
   // For now, doing it "inefficiently" which is adding a score for each chart,
   // I can make it more efficient by iterating every chart, sorting by level,
   // and only adding the hardest best 30 + new 15
-  let maximumLevelChart = {
+  const maximumLevelChart = {
     key: null as null | ChartId,
     level: 0,
   };
-  for (let song of Object.values(db.songs)) {
-    for (let [diff,chart] of Object.entries(song.charts)) {
-      let chartid = db.findChartId({tag: song.tag, difficulty: diff as OngekiDifficulty})!;
-      ongeki.addScore({points: 1010000}, chartid);
+  for (const song of Object.values(db.songs)) {
+    for (const [diff, chart] of Object.entries(song.charts)) {
+      const chartid = db.findChartId({ tag: song.tag, difficulty: diff as OngekiDifficulty })!;
+      ongeki.addScore({ points: 1010000 }, chartid);
       if (maximumLevelChart.level < chart.level) {
         maximumLevelChart.key = chartid;
         maximumLevelChart.level = chart.level;
@@ -40,51 +45,64 @@ function calculateMaxOngekiRating(db: HistoricalChartDb) {
   if (maximumLevelChart.key === null) {
     throw new Error("Error calculating max rating -- maximum level chart is still null");
   }
-  for (let i=0; i<10; i++) {
-    ongeki.addScore({points: 1010000}, maximumLevelChart.key);
+  for (let i = 0; i < 10; i++) {
+    ongeki.addScore({ points: 1010000 }, maximumLevelChart.key);
   }
   return ongeki;
 }
 
 function calculateMaxRefreshRating(db: HistoricalChartDb) {
-  let ongeki = new OngekiRefreshCalculator(db);
-  for (let song of Object.values(db.songs)) {
-    for (let [diff,chart] of Object.entries(song.charts)) {
-      let chartid = db.findChartId({tag: song.tag, difficulty: diff as OngekiDifficulty})!;
-      ongeki.addScore({points: 1010000, platinum: chart.maxPlatinumScore, lamps: { bell: BellLamp.FB, clear: ClearLamp.ACB }}, chartid);
+  const ongeki = new OngekiRefreshCalculator(db);
+  for (const song of Object.values(db.songs)) {
+    for (const [diff, chart] of Object.entries(song.charts)) {
+      const chartid = db.findChartId({ tag: song.tag, difficulty: diff as OngekiDifficulty })!;
+      ongeki.addScore(
+        {
+          points: 1010000,
+          platinum: chart.maxPlatinumScore,
+          lamps: { bell: BellLamp.FB, clear: ClearLamp.ACB },
+        },
+        chartid,
+      );
     }
   }
   return ongeki;
 }
 
 class StuffForOngeki {
-  makeScores(scores: UserScoreDatabase['scores']) {
+  makeScores(scores: UserScoreDatabase["scores"]) {
     return scores.map((score, i) => {
-      let temp = {
-          points: score.kamai.scoreData.score, 
-          bells: score.kamai.scoreData.optional.bellCount,
-          judgements: score.kamai.scoreData.judgements,
-          extra: {id: i, timestamp: score.kamai.timeAchieved}
-        };
+      const temp = {
+        points: score.kamai.scoreData.score,
+        bells: score.kamai.scoreData.optional.bellCount,
+        judgements: score.kamai.scoreData.judgements,
+        extra: { id: i, timestamp: score.kamai.timeAchieved },
+      };
       return [temp, score.chartId] as [typeof temp, ChartId];
     });
   }
 
   makeCalculator(db: HistoricalChartDb) {
-    return OngekiCalculator.create<{id: number, timestamp: number}>()(db);
+    return OngekiCalculator.create<{ id: number; timestamp: number }>()(db);
   }
 
   calculateMaxRating(db: HistoricalChartDb) {
     return calculateMaxOngekiRating(db);
   }
 
-  makeImprovementTracker<Calc extends OngekiCalculator<any>>(calc: Calc) {
+  makeImprovementTracker<Calc extends OngekiCalculator<unknown>>(calc: Calc) {
     return new ImprovementTracker(calc);
-  }  
+  }
 
-  makeExtendedScore(score: UserScoreDatabase['scores'][number], _calcOutput: any, attemptNumber: number): ExtendedScore<Mode.ONGEKI> {
-    let calcOutput = _calcOutput as NonNullable<ReturnType<HistoryStore<Mode.ONGEKI>['history']['getCalcOutput']>>;
-    let judges = score.kamai.scoreData.judgements;
+  makeExtendedScore(
+    score: UserScoreDatabase["scores"][number],
+    _calcOutput: any,
+    attemptNumber: number,
+  ): ExtendedScore<Mode.ONGEKI> {
+    const calcOutput = _calcOutput as NonNullable<
+      ReturnType<HistoryStore<Mode.ONGEKI>["history"]["getCalcOutput"]>
+    >;
+    const judges = score.kamai.scoreData.judgements;
     return {
       chartId: score.chartId,
       attemptNumber: attemptNumber,
@@ -107,14 +125,18 @@ class StuffForOngeki {
       timestamps: [] as number[],
       version: [] as number[],
       plots: {
-        naiveRating: { name: 'Naive Rating', data: [] as number[] },
-        overallRating: { name: 'Overall Rating', data: [] as number[] },
-        maxRating: { name: 'Max Rating', data: [] as number[] },
-      }
+        naiveRating: { name: "Naive Rating", data: [] as number[] },
+        overallRating: { name: "Overall Rating", data: [] as number[] },
+        maxRating: { name: "Max Rating", data: [] as number[] },
+      },
     };
   }
 
-  addToChartData(chartData: ChartDataType<Mode.ONGEKI>, history: HistoryStore<Mode.ONGEKI>['history'], maxRatings: number[]) {
+  addToChartData(
+    chartData: ChartDataType<Mode.ONGEKI>,
+    history: HistoryStore<Mode.ONGEKI>["history"],
+    maxRatings: number[],
+  ) {
     chartData.timestamps.push(history.currentTimestamp);
     chartData.plots.overallRating.data.push(history.calc.overallRating);
     chartData.plots.naiveRating.data.push(history.calc.overallNaiveRating);
@@ -124,34 +146,40 @@ class StuffForOngeki {
 }
 
 class StuffForRefresh {
-  makeScores(scores: UserScoreDatabase['scores']) {
+  makeScores(scores: UserScoreDatabase["scores"]) {
     return scores.map((score, i) => {
-      let temp = {
-          points: score.kamai.scoreData.score, 
-          platinum: score.kamai.scoreData.platinumScore, 
-          bells: score.kamai.scoreData.optional.bellCount,
-          judgements: score.kamai.scoreData.judgements,
-          extra: {id: i, timestamp: score.kamai.timeAchieved}
-        };
+      const temp = {
+        points: score.kamai.scoreData.score,
+        platinum: score.kamai.scoreData.platinumScore,
+        bells: score.kamai.scoreData.optional.bellCount,
+        judgements: score.kamai.scoreData.judgements,
+        extra: { id: i, timestamp: score.kamai.timeAchieved },
+      };
       return [temp, score.chartId] as [typeof temp, ChartId];
     });
   }
 
   makeCalculator(db: HistoricalChartDb) {
-    return OngekiRefreshCalculator.create<{id: number, timestamp: number}>()(db);
+    return OngekiRefreshCalculator.create<{ id: number; timestamp: number }>()(db);
   }
 
   calculateMaxRating(db: HistoricalChartDb) {
     return calculateMaxRefreshRating(db);
   }
 
-  makeImprovementTracker<Calc extends OngekiRefreshCalculator<any>>(calc: Calc) {
+  makeImprovementTracker<Calc extends OngekiRefreshCalculator<unknown>>(calc: Calc) {
     return new ImprovementRefreshTracker(calc);
   }
 
-  makeExtendedScore(score: UserScoreDatabase['scores'][number], _calcOutput: any, attemptNumber: number): ExtendedScore<Mode.REFRESH> {
-    let calcOutput = _calcOutput as NonNullable<ReturnType<HistoryStore<Mode.REFRESH>['history']['getCalcOutput']>>;
-    let judges = score.kamai.scoreData.judgements;
+  makeExtendedScore(
+    score: UserScoreDatabase["scores"][number],
+    _calcOutput: any,
+    attemptNumber: number,
+  ): ExtendedScore<Mode.REFRESH> {
+    const calcOutput = _calcOutput as NonNullable<
+      ReturnType<HistoryStore<Mode.REFRESH>["history"]["getCalcOutput"]>
+    >;
+    const judges = score.kamai.scoreData.judgements;
     return {
       chartId: score.chartId,
       points: score.kamai.scoreData.score,
@@ -177,14 +205,18 @@ class StuffForRefresh {
       timestamps: [] as number[],
       version: [] as number[],
       plots: {
-        naiveRating: { name: 'Naive Rating', data: [] as number[] },
-        overallRating: { name: 'Overall Rating', data: [] as number[] },
-        maxRating: { name: 'Max Rating', data: [] as number[] },
-      }
+        naiveRating: { name: "Naive Rating", data: [] as number[] },
+        overallRating: { name: "Overall Rating", data: [] as number[] },
+        maxRating: { name: "Max Rating", data: [] as number[] },
+      },
     };
   }
 
-  addToChartData(chartData: ChartDataType<Mode.REFRESH>, history: HistoryStore<Mode.REFRESH>['history'], maxRatings: number[]) {
+  addToChartData(
+    chartData: ChartDataType<Mode.REFRESH>,
+    history: HistoryStore<Mode.REFRESH>["history"],
+    maxRatings: number[],
+  ) {
     chartData.timestamps.push(history.currentTimestamp);
     chartData.plots.overallRating.data.push(history.calc.overallRating);
     chartData.plots.naiveRating.data.push(history.calc.overallNaiveRating);
@@ -193,57 +225,62 @@ class StuffForRefresh {
   }
 }
 
-type ScoresOf<T> =
-  T extends { makeScores: (...args: any[]) => infer U } ? U : never;
+type ScoresOf<T> = T extends { makeScores: (...args: unknown[]) => infer U } ? U : never;
 
-type CalculatorOf<T> =
-  T extends { makeCalculator: (...args: any[]) => infer V } ? V : never;
+type CalculatorOf<T> = T extends { makeCalculator: (...args: unknown[]) => infer V } ? V : never;
 
 function makeHistoryTempFunction<
   T extends {
-    makeScores: (scores: any[]) => any;
-    makeCalculator: (db: HistoricalChartDb) => any;
-  }
+    makeScores: (scores: unknown[]) => unknown;
+    makeCalculator: (db: HistoricalChartDb) => unknown;
+  },
 >(
-  versionChanges: { db: HistoricalChartDb; timestamp: number; }[],
-  scores: { chartId: ChartId; kamai: KamaiScore; }[], 
-  getRefresh: T
+  versionChanges: { db: HistoricalChartDb; timestamp: number }[],
+  scores: { chartId: ChartId; kamai: KamaiScore }[],
+  getRefresh: T,
 ) {
-  let scoresArray: ScoresOf<T> = getRefresh.makeScores(scores);
+  const scoresArray: ScoresOf<T> = getRefresh.makeScores(scores);
 
-  let history = new VersionChangeHistory(
-    versionChanges.map(entry => (
-      {
-        calculator: getRefresh.makeCalculator(entry.db) as CalculatorOf<T>,
-        timestamp: entry.timestamp,
-      }
-    )),
+  const history = new VersionChangeHistory(
+    versionChanges.map((entry) => ({
+      calculator: getRefresh.makeCalculator(entry.db) as CalculatorOf<T>,
+      timestamp: entry.timestamp,
+    })),
     scoresArray,
-    (s) => s.extra.timestamp
+    (s) => s.extra.timestamp,
   );
 
-  return {scoresArray, history};
+  return { scoresArray, history };
 }
 
-type StuffForType<M extends Mode> = 
-    M extends Mode.ONGEKI ? StuffForOngeki :
-    M extends Mode.REFRESH ? StuffForRefresh :
-    never;
-  
-export type HistoryType<M extends Mode> = ReturnType<typeof makeHistoryTempFunction<StuffForType<M>>>['history'];
+type StuffForType<M extends Mode> = M extends Mode.ONGEKI
+  ? StuffForOngeki
+  : M extends Mode.REFRESH
+    ? StuffForRefresh
+    : never;
 
-export function createHistory<M extends Mode>(scoredb: UserScoreDatabase, songData: SongData, mode: M, versions: VersionInformation[], options: {decimalPlaces: number} = {decimalPlaces: 2}) {
-  let getRefresh = function () {
+export type HistoryType<M extends Mode> = ReturnType<
+  typeof makeHistoryTempFunction<StuffForType<M>>
+>["history"];
+
+export function createHistory<M extends Mode>(
+  scoredb: UserScoreDatabase,
+  songData: SongData,
+  mode: M,
+  versions: VersionInformation[],
+  options: { decimalPlaces: number } = { decimalPlaces: 2 },
+) {
+  const getRefresh = (() => {
     switch (mode) {
-      case Mode.ONGEKI: 
+      case Mode.ONGEKI:
         return new StuffForOngeki();
       case Mode.REFRESH:
         return new StuffForRefresh();
     }
-  }();
+  })();
 
-  let versionChanges = versions.map(v => ({
-    db: new HistoricalChartDb(songData, { version: v.version }), 
+  const versionChanges = versions.map((v) => ({
+    db: new HistoricalChartDb(songData, { version: v.version }),
     timestamp: v.timestamp,
   }));
 
@@ -257,9 +294,9 @@ export function createHistory<M extends Mode>(scoredb: UserScoreDatabase, songDa
   //  - move the score to the very beginning of act 3 (but this breaks chronological ordering)
   let nextVersionIndex = 1;
   let nextVersion = versionChanges[nextVersionIndex];
-  let scoresToSkip = new Map<number, number>();
-  for (let [i,score] of scores.entries()) {
-    let timestamp = score.kamai.timeAchieved;
+  const scoresToSkip = new Map<number, number>();
+  for (const [i, score] of scores.entries()) {
+    const timestamp = score.kamai.timeAchieved;
     while (true) {
       if (nextVersion !== undefined && timestamp >= nextVersion!.timestamp) {
         nextVersionIndex++;
@@ -269,52 +306,58 @@ export function createHistory<M extends Mode>(scoredb: UserScoreDatabase, songDa
       }
     }
 
-    let currVersion = versionChanges[nextVersionIndex-1]!;
-    let db = currVersion.db;
-    let chart = db.getChart(score.chartId);
+    const currVersion = versionChanges[nextVersionIndex - 1]!;
+    const db = currVersion.db;
+    const chart = db.getChart(score.chartId);
     if (chart === null) {
-      scoresToSkip.set(i, nextVersionIndex-1);
+      scoresToSkip.set(i, nextVersionIndex - 1);
     }
   }
 
   if (scoresToSkip.size > 0) {
-    let messageHeader = `Some scores were found for songs that did not exist at the time of playing. These scores were ignored.`;
-    let messageBody = scoresToSkip.entries().map(([i,versionIndex]) => {
-      let score = scores[i]!;
-      let versionName = versions[versionIndex]!.name;
-      return `${i} (${versionName}): ${score.chartId} at ${new Date(score.kamai.timeAchieved)}`;
-    }).toArray().join('\n');
-    let span = document.createElement("span");
+    const messageHeader = `Some scores were found for songs that did not exist at the time of playing. These scores were ignored.`;
+    const messageBody = scoresToSkip
+      .entries()
+      .map(([i, versionIndex]) => {
+        const score = scores[i]!;
+        const versionName = versions[versionIndex]!.name;
+        return `${i} (${versionName}): ${score.chartId} at ${new Date(score.kamai.timeAchieved)}`;
+      })
+      .toArray()
+      .join("\n");
+    const span = document.createElement("span");
     span.innerText = `${messageHeader}\n${messageBody}`;
     addWarning(span);
     scores = scores.filter((value, i) => !scoresToSkip.has(i));
   }
 
-  let { scoresArray, history } = makeHistoryTempFunction(versionChanges, scores, getRefresh);
+  const { scoresArray, history } = makeHistoryTempFunction(versionChanges, scores, getRefresh);
 
-  let versionPointIds = history.versionPointIds;
-  if (versionPointIds.length != versions.length - 1) {
+  const versionPointIds = history.versionPointIds;
+  if (versionPointIds.length !== versions.length - 1) {
     console.warn(versionPointIds);
     console.warn(versions);
-    throw new Error("history.versionPointIds mismatched from versions (versionPointIds.length + 1 = versions.length)");
+    throw new Error(
+      "history.versionPointIds mismatched from versions (versionPointIds.length + 1 = versions.length)",
+    );
   }
   versions[0]!.pointId = 0;
-  versionPointIds.map((value, index) => {
-    versions[index+1]!.pointId = value;
+  versionPointIds.forEach((value, index) => {
+    versions[index + 1]!.pointId = value;
   });
 
   // TODO: properly implement the db argument here...
-  let bests = new PersonalBests(scoresArray, versionChanges.at(-1)?.db);
-  
-  let chartData: ChartDataType<M> = getRefresh.makeChartData();
+  const bests = new PersonalBests(scoresArray, versionChanges.at(-1)?.db);
 
-  let maxRatings = versionChanges.map((x,i) => {
+  const chartData: ChartDataType<M> = getRefresh.makeChartData();
+
+  const maxRatings = versionChanges.map((x, i) => {
     return getRefresh.calculateMaxRating(x.db).overallRating;
   });
 
-  let extendedScores = [];
+  const extendedScores = [];
 
-  let allImproves: VersionImproveRenderData<M>[] = [];
+  const allImproves: VersionImproveRenderData<M>[] = [];
 
   let tracker = getRefresh.makeImprovementTracker(history.calc);
   let currWhichCalc = history.whichCalc;
@@ -324,14 +367,14 @@ export function createHistory<M extends Mode>(scoredb: UserScoreDatabase, songDa
   };
   allImproves.push(verImproves);
 
-  for (let i=0; i<history.length; i++) {
-    if (history.whichCalc != currWhichCalc) {
-      verImproves = {versionId: history.whichCalc, improves: []};
+  for (let i = 0; i < history.length; i++) {
+    if (history.whichCalc !== currWhichCalc) {
+      verImproves = { versionId: history.whichCalc, improves: [] };
       allImproves.push(verImproves);
       tracker = getRefresh.makeImprovementTracker(history.calc);
       currWhichCalc = history.whichCalc;
     } else {
-      let improve = tracker.refresh(history.calc);
+      const improve = tracker.refresh(history.calc);
       verImproves.improves.push({
         pointId: i,
         scoreId: history.whichScore,
@@ -340,28 +383,35 @@ export function createHistory<M extends Mode>(scoredb: UserScoreDatabase, songDa
     }
 
     getRefresh.addToChartData(chartData, history, maxRatings);
-    if (chartData.timestamps.length >= 2 && chartData.timestamps.at(-1) < chartData.timestamps.at(-2)) {
+    if (
+      chartData.timestamps.length >= 2 &&
+      chartData.timestamps.at(-1) < chartData.timestamps.at(-2)
+    ) {
       console.log(history.versionChangeTimestamps);
       throw new Error(`timestamp went backwards at index ${i} ${history.currentTimestamp}`);
     }
 
-    let info = history.getCalcOutput(i);
+    const info = history.getCalcOutput(i);
     if (info !== null) {
-      let attemptNumber = bests.howManyTimesHasThisChartBeenPlayed[history.whichScore]!;
-      extendedScores[history.whichScore] = getRefresh.makeExtendedScore(scores[history.whichScore]!, info, attemptNumber);
+      const attemptNumber = bests.howManyTimesHasThisChartBeenPlayed[history.whichScore]!;
+      extendedScores[history.whichScore] = getRefresh.makeExtendedScore(
+        scores[history.whichScore]!,
+        info,
+        attemptNumber,
+      );
     }
 
-    if (i != history.length-1) {
+    if (i !== history.length - 1) {
       history.seek(1);
     }
   }
 
   return {
-    history, 
+    history,
     scores: extendedScores,
     bests,
     versions,
     improves: allImproves,
-    chartData
+    chartData,
   };
 }

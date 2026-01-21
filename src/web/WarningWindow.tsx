@@ -1,5 +1,4 @@
-import { Component, Show, For } from "solid-js";
-import { Icon } from "@iconify-icon/solid";
+import { type Component, Show, For } from "solid-js";
 import { warningState, clearWarnings, setExpanded } from "./stores/warningStore";
 import "./WarningWindow.css";
 import { Minus, TriangleAlert, XIcon } from "lucide-solid";
@@ -48,11 +47,7 @@ const WarningWindow: Component = () => {
           {/* Messages list */}
           <div class="warning-messages">
             <For each={warningState.warnings}>
-              {(warning) => (
-                <div class="warning-message">
-                  {warning.content}
-                </div>
-              )}
+              {(warning) => <div class="warning-message">{warning.content}</div>}
             </For>
           </div>
         </div>
