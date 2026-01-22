@@ -21,6 +21,9 @@ javascript:(function(d){if(location.origin=="https://kamai.tachi.ac"){var s=d.cr
   * Server runs at [http://localhost:3000](http://localhost:3000)
 * Build server: `npm run build`
 * Build bookmarklet: `npm run bookmarklet`
+* Linting and formatting: 
+  * Formatting: `npm run format`
+  * Linting: `npm run lint` or `npm run lint:fix`
 
 ### Bookmarklet
 
@@ -31,3 +34,7 @@ javascript:(function(d){if(location.origin=="https://kamai.tachi.ac"){var s=d.cr
 ```
 
 After modifying the bookmarlet source code, compile the bookmarklet to js with `npm run bookmarklet`. Changes will be reflected immediately when you run the bookmarklet again in browser.
+
+### Linting and formatting
+
+This project uses [Biome](https://biomejs.dev/guides/getting-started/) for linting/formatting. See `biome.json` for linting rules.
