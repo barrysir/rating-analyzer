@@ -10,6 +10,9 @@
     "build": "vite build",
     "serve": "vite preview",
     "ts-check": "tsc",
+    "lint": "biome lint",
+    "lint:fix": "biome lint --write",
+    "format": "biome format --write",
     "bookmarklet": "esbuild src/get-kamai/bookmarklet.ts --bundle --outfile=public/bookmarklet/main.js --platform=browser"
   },
   "license": "MIT",
