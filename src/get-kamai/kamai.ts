@@ -1,5 +1,5 @@
 import type { UserScoreDatabase } from "../UserScoreDatabase";
-import { Game } from "../web/types";
+import { Game } from "../Game";
 import {
   constructScoreFromKamai,
   type ConvertKamaiIdSchema,

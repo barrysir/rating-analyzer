@@ -1,5 +1,6 @@
 import { createStore } from "solid-js/store";
-import { Game, Mode } from "../types";
+import { Mode } from "../types";
+import { Game } from "../../Game";
 import type { VersionEnum } from "../versions";
 
 interface SettingsStore {

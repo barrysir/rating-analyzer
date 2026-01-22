@@ -1,6 +1,6 @@
 import type { KamaiScore } from "./get-kamai/kamai-types";
 import type { ChartId } from "./rating/chartdb/ChartDb";
-import type { Game } from "./web/types";
+import type { Game } from "./Game";
 
 export type UserScoreDatabase = {
   game: Game;

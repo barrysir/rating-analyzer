@@ -4,6 +4,3 @@ export enum Mode {
   REFRESH = "refresh",
 }
 
-export enum Game {
-  ONGEKI = "ongeki",
-}
