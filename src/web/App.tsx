@@ -18,7 +18,7 @@ import Slider from "./Slider";
 import { TooltipDelegated } from "./TooltipDelegatedTest";
 import { HistoryProvider, initializeState } from "./stores/stateStore";
 import { Mode } from "./types";
-import { type Game } from "../Game";
+import type { Game } from "../Game";
 import { AVAILABLE_ONGEKI_VERSIONS, getVersionsArray } from "./versions";
 import WarningWindow from "./WarningWindow";
 import { clearWarnings } from "./stores/warningStore";

@@ -1,10 +1,25 @@
 import type { Game } from "../../Game";
-import type { Chart, Song } from "../chartdb-new/ChartDbFileSchema";
-import type { ChartId, ChartInfo } from "../chartdb-new/ChartDbTypes";
-import { BaseChartDb } from "../chartdb-new/RealChartDb";
-import { type Difficulty, OngekiDifficulty } from "../data-types";
+import type { Song } from "../generics";
+import type { Chart } from "../generics";
+import type { ChartId } from "../chartdb-new/ChartDbTypes";
+import type { ChartInfo } from "../generics";
+import { BaseChartDb } from "../chartdb-new/BaseChartDb";
+import { OngekiDifficulty } from "../data-types";
+import type { Difficulty } from "../generics";
 
 type G = Game.ONGEKI;
+
+export type OngekiChartInfo = {
+  internalLevel: number;
+  maxPlatinum: number;
+  noteCount: number;
+  maxBells: number;
+  isLunatic: boolean;
+  isNew: boolean;
+  chartId: ChartId;
+  difficulty: OngekiDifficulty;
+  song: Song<G>;
+};
 
 export class OngekiChartDb extends BaseChartDb<G> {
   getChartInfo({

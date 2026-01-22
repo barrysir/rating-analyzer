@@ -1,5 +1,3 @@
-import { Game } from "../Game";
-
 export const OngekiDifficulty = {
   BASIC: "BASIC",
   ADVANCED: "ADVANCED",
@@ -31,7 +29,3 @@ export const GradeLamp = {
   SSS_PLUS: "SSS+",
 } as const;
 export type GradeLamp = (typeof GradeLamp)[keyof typeof GradeLamp];
-
-export type Difficulty<G extends Game> = {
-  [Game.ONGEKI]: OngekiDifficulty;
-}[G];

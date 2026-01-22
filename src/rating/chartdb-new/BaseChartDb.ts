@@ -1,25 +1,11 @@
 import type { Game } from "../../Game";
-import type { Difficulty } from "../data-types";
-import type { Chart, ChartDbFileSchema, Song } from "./ChartDbFileSchema";
-import type { ChartId, ChartInfo } from "./ChartDbTypes";
+import type { Difficulty } from "../generics";
+import type { ChartDbFileSchema } from "./ChartDbFileSchema";
+import type { Song } from "../generics";
+import type { Chart } from "../generics";
+import type { ChartId } from "./ChartDbTypes";
+import type { ChartInfo } from "../generics";
 import { makeChartId, parseChartId } from "./helpers";
-
-function parseData<G extends Game>(data: ChartDbFileSchema<false, G>): ChartDbFileSchema<true, G> {
-  // Parse the data by converting string dates to Date objects
-  return {
-    songs: data.songs.map((song) => ({
-      ...song,
-      date_added: new Date(song.date_added),
-      date_removed: song.date_removed ? new Date(song.date_removed) : undefined,
-    })),
-    changes: data.changes.map((change) => ({
-      date: new Date(change.date),
-      songs: change.songs,
-    })),
-    versions: data.versions,
-    newVersions: data.newVersions,
-  };
-}
 
 export abstract class BaseChartDb<G extends Game> {
   private data: ChartDbFileSchema<true, G>;
