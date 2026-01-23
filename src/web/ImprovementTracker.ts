@@ -1,4 +1,4 @@
-import type { OngekiCalculator } from "../rating/OngekiCalculator";
+import type { OngekiCalculator } from "../rating/ongeki/OngekiCalculator";
 
 /*
 On each score, I want to show check if it improved

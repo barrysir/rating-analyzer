@@ -5,7 +5,7 @@ import { BellLamp, ClearLamp, type GradeLamp } from "../../rating/data-types";
 import {
   getPlatinumInformation,
   getPlatinumStarBorder,
-} from "../../rating/OngekiRefreshCalculator";
+} from "../../rating/ongeki/OngekiRefreshCalculator";
 import "./ongeki.css";
 import type { OngekiJudgements } from "../stores/historyStore";
 

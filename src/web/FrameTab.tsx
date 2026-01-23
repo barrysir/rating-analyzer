@@ -1,11 +1,11 @@
 import type { HistoricalChartDb } from "../rating/chartdb/HistoricalChartDb";
 import type { BestFrame } from "../rating/frames/BestFrame";
 import type { OngekiRecentFrame } from "../rating/frames/OngekiRecentFrame";
-import type { OngekiCalculator } from "../rating/OngekiCalculator";
+import type { OngekiCalculator } from "../rating/ongeki/OngekiCalculator";
 import {
   getPlatinumInformation,
   type OngekiRefreshCalculator,
-} from "../rating/OngekiRefreshCalculator";
+} from "../rating/ongeki/OngekiRefreshCalculator";
 import { DisplayFrame, type FrameEntry, type PlatinumEntry } from "./FrameRenderers";
 import { HistoryProvider, type State } from "./stores/stateStore";
 import type { Mode } from "./types";

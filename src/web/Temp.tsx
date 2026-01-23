@@ -1,12 +1,12 @@
 import type { UserScoreDatabase } from "../UserScoreDatabase";
-import { OngekiCalculator } from "../rating/OngekiCalculator";
+import { OngekiCalculator } from "../rating/ongeki/OngekiCalculator";
 import { HistoricalChartDb } from "../rating/chartdb/HistoricalChartDb";
 import type { SongData } from "../rating/data/SongData";
 import { BellLamp, ClearLamp, type OngekiDifficulty } from "../rating/data-types";
 import { VersionChangeHistory } from "../rating/VersionChangeHistory";
 import { PersonalBests } from "../rating/PersonalBests";
 import { ImprovementTracker } from "./ImprovementTracker";
-import { OngekiRefreshCalculator } from "../rating/OngekiRefreshCalculator";
+import { OngekiRefreshCalculator } from "../rating/ongeki/OngekiRefreshCalculator";
 import { ImprovementRefreshTracker } from "./ImprovementRefreshTracker";
 import type {
   ChartDataType,
@@ -256,8 +256,8 @@ function makeHistoryTempFunction<
 type StuffForType<M extends Mode> = M extends Mode.ONGEKI
   ? StuffForOngeki
   : M extends Mode.REFRESH
-    ? StuffForRefresh
-    : never;
+  ? StuffForRefresh
+  : never;
 
 export type HistoryType<M extends Mode> = ReturnType<
   typeof makeHistoryTempFunction<StuffForType<M>>

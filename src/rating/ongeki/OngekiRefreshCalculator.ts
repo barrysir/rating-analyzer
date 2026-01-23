@@ -1,7 +1,7 @@
-import type { ChartDb, ChartId } from "./chartdb/ChartDb";
-import { BellLamp, ClearLamp, GradeLamp } from "./data-types";
-import { BestFrame, type BestFrameSnapshot, type UndoScore as BestUndo } from "./frames/BestFrame";
-import { lerp, pointsToGradeLamp } from "./utils";
+import type { ChartDb, ChartId } from "../chartdb/ChartDb";
+import { BellLamp, ClearLamp, GradeLamp } from "../data-types";
+import { BestFrame, type BestFrameSnapshot, type UndoScore as BestUndo } from "../frames/BestFrame";
+import { lerp, pointsToGradeLamp } from "../utils";
 
 const technicalBonusLerp: [number, number][] = [
   [1010000, 2],

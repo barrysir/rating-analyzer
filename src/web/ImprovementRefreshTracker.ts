@@ -1,4 +1,4 @@
-import type { OngekiRefreshCalculator } from "../rating/OngekiRefreshCalculator";
+import type { OngekiRefreshCalculator } from "../rating/ongeki/OngekiRefreshCalculator";
 
 export class ImprovementRefreshTracker<Calc extends OngekiRefreshCalculator<unknown>> {
   calc: Calc;

@@ -1,8 +1,8 @@
 import { Show } from "solid-js";
 import { theme } from "./stores/themeStore";
 import "./RatingTooltip.css";
-import type { RatingAlgo } from "../rating/OngekiCalculator";
-import type { RefreshPlatScoreAlgo, RefreshTechScoreAlgo } from "../rating/OngekiRefreshCalculator";
+import type { RatingAlgo } from "../rating/ongeki/OngekiCalculator";
+import type { RefreshPlatScoreAlgo, RefreshTechScoreAlgo } from "../rating/ongeki/OngekiRefreshCalculator";
 import type { OngekiJudgements } from "./stores/historyStore";
 
 export function OngekiRatingTooltip(props: { algo: RatingAlgo }) {

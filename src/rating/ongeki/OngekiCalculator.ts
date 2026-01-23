@@ -1,8 +1,8 @@
-import type { ChartDb, ChartId } from "./chartdb/ChartDb";
-import type { AgeFrameSnapshot } from "./frames/AgeFrame";
-import { BestFrame, type UndoScore as BestUndo, type BestFrameSnapshot } from "./frames/BestFrame";
-import { OngekiRecentFrame, type UndoScore as RecentUndo } from "./frames/OngekiRecentFrame";
-import { lerp } from "./utils";
+import type { ChartDb, ChartId } from "../chartdb/ChartDb";
+import type { AgeFrameSnapshot } from "../frames/AgeFrame";
+import { BestFrame, type UndoScore as BestUndo, type BestFrameSnapshot } from "../frames/BestFrame";
+import { OngekiRecentFrame, type UndoScore as RecentUndo } from "../frames/OngekiRecentFrame";
+import { lerp } from "../utils";
 
 const technicalBonusLerp: [number, number][] = [
   [1007500, 2],
