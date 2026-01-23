@@ -39,7 +39,7 @@ export class OngekiChartDb extends BaseChartDb<G> {
       noteCount: Math.floor(chart.maxPlatinumScore / 2),
       maxBells: chart.bells,
       isLunatic: diff === OngekiDifficulty.LUNATIC,
-      isNew: song.date_added >= this.currentVersion.start,
+      isNew: song.date_added >= this.getVersion().start,
       chartId: chartid,
       difficulty: diff,
       song: song,

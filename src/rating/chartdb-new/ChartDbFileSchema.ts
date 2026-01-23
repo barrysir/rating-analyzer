@@ -1,18 +1,12 @@
 import type { Game } from "../../Game";
 import type { Chart, Difficulty } from "../generics";
 
-type VersionSchema<Parsed extends boolean> = {
+export type VersionSchema = {
   name: string;
-  versions?: VersionSchema<Parsed>[];
-} & (Parsed extends true
-  ? { isNew: boolean; date: Date }
-  : {
-      isNew?: boolean;
-      date?: string;
-    });
-
-export type UnparsedVersionSchema = VersionSchema<false>;
-export type ParsedVersionSchema = VersionSchema<true>;
+  isNew?: boolean;
+  date?: string;
+  versions?: VersionSchema[];
+};
 
 type ChartDbFileSchema<Parsed extends boolean, G extends Game> = {
   songs: {
@@ -32,7 +26,7 @@ type ChartDbFileSchema<Parsed extends boolean, G extends Game> = {
       };
     };
   }[];
-  versions: VersionSchema<Parsed>[];
+  versions: VersionSchema[];
 };
 
 export type UnparsedChartDbFileSchema<G extends Game> = ChartDbFileSchema<false, G>;

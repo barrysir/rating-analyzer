@@ -1,9 +1,8 @@
 import type { Game } from "../../Game";
 import type {
   ParsedChartDbFileSchema,
-  ParsedVersionSchema,
   UnparsedChartDbFileSchema,
-  UnparsedVersionSchema,
+  VersionSchema,
 } from "./ChartDbFileSchema";
 
 function parseDate(date: string): Date {
@@ -11,36 +10,49 @@ function parseDate(date: string): Date {
   return new Date(date);
 }
 
-function parseVersionSchema(version: UnparsedVersionSchema): ParsedVersionSchema {
-  // If a version doesn't have a date, then its date is the date of the first version in its versions array. If the versions array doesn't exist, raise an error.
-  let versions = null;
-  if (version.versions) {
-    versions = version.versions.map(parseVersionSchema);
-  }
+type Version = {
+  name: string;
+  isNew: boolean;
+  start: Date;
+  end: Date;
+  versions?: Version[];
+};
 
-  let date: Date;
-  if (version.date) {
-    date = parseDate(version.date);
-  } else {
-    if (versions == null || versions.length === 0) {
-      throw new Error(`Version "${version.name}" has no date and no versions array`);
+function parseVersions(versions: VersionSchema[], end: Date): Version[] {
+  function getDate(curr: VersionSchema): Date {
+    if ("date" in curr) {
+      return new Date(curr.date!);
+    } else {
+      // Get the date from the first item in the 'versions' list
+      if ("versions" in curr) {
+        if (curr.versions!.length > 0) {
+          return getDate(curr.versions![0]!);
+        }
+      }
+      throw new Error(`Version ${JSON.stringify(curr)} has no date and no versions array`);
     }
-    const firstVersion = versions[0]!;
-    date = firstVersion.date;
   }
+  const newVersions = [];
+  for (let i = 0; i < versions.length; i++) {
+    const curr = versions[i]!;
+    const currStartDate = getDate(curr);
+    const currEndDate = i + 1 < versions.length ? getDate(versions[i + 1]!) : end;
+    const isNew = curr.isNew !== undefined ? curr.isNew : false;
 
-  const isNew = version.isNew !== undefined ? version.isNew : false;
-
-  return {
-    name: version.name,
-    isNew,
-    versions: versions !== null ? versions : undefined,
-    date,
-  };
+    const nv: Version = {
+      name: curr.name,
+      isNew,
+      start: currStartDate,
+      end: currEndDate,
+      versions: "versions" in curr ? parseVersions(curr.versions!, currEndDate) : undefined,
+    };
+    newVersions.push(nv);
+  }
+  return newVersions;
 }
 
-function parseNewVersions(versions: ParsedVersionSchema[]): ParsedVersionSchema[] {
-  function collectNewVersions(versions: ParsedVersionSchema[]) {
+function parseNewVersions(versions: Version[]): Version[] {
+  function collectNewVersions(versions: Version[]) {
     for (const version of versions) {
       if (version.isNew) {
         newVersions.push(version);
@@ -51,17 +63,17 @@ function parseNewVersions(versions: ParsedVersionSchema[]): ParsedVersionSchema[
     }
   }
 
-  const newVersions: ParsedVersionSchema[] = [];
+  const newVersions: Version[] = [];
   collectNewVersions(versions);
-  newVersions.sort((a, b) => a.date.getTime() - b.date.getTime());
+  newVersions.sort((a, b) => a.start.getTime() - b.start.getTime());
   return newVersions;
 }
 
 export class ChartDbFile<G extends Game> {
   songs: ParsedChartDbFileSchema<G>["songs"];
   changes: ParsedChartDbFileSchema<G>["changes"];
-  versions: ParsedChartDbFileSchema<G>["versions"];
-  newVersions: ParsedVersionSchema[];
+  versions: Version[];
+  newVersions: Version[];
 
   constructor(data: UnparsedChartDbFileSchema<G>) {
     this.songs = data.songs.map((song) => ({
@@ -73,7 +85,7 @@ export class ChartDbFile<G extends Game> {
       date: parseDate(change.date),
       songs: change.songs,
     }));
-    this.versions = data.versions.map(parseVersionSchema);
+    this.versions = parseVersions(data.versions, new Date());
     this.newVersions = parseNewVersions(this.versions);
   }
 }
