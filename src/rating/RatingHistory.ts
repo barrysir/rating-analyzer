@@ -1,36 +1,36 @@
-export interface Calculator<Score, Chart, UndoType, Snapshot> {
-  addScore(score: Score, chart: Chart): UndoType;
-  undoScore(undo: UndoType): unknown;
+export interface Calculator<Score, Result, Snapshot> {
+  addScore(score: Score): Result;
+  undoScore(undo: Result): unknown;
 
   makeSnapshot(): Snapshot;
   loadSnapshot(snapshot: Snapshot): unknown;
 }
 
-type InferTrick<
-  Calc,
-  index extends "score" | "chart" | "undo" | "snapshot",
-> = Calc extends Calculator<infer Score, infer Chart, infer UndoType, infer Snapshot>
-  ? { score: Score; chart: Chart; undo: UndoType; snapshot: Snapshot }[index]
+type InferTrick<Calc, index extends "score" | "result" | "snapshot"> = Calc extends Calculator<
+  infer Score,
+  infer Result,
+  infer Snapshot
+>
+  ? { score: Score; result: Result; snapshot: Snapshot }[index]
   : never;
 
 export class RatingHistory<
-  Calc extends Calculator<Score, Chart, UndoType, Snapshot>,
+  Calc extends Calculator<Score, Result, Snapshot>,
   Score = InferTrick<Calc, "score">,
-  Chart = InferTrick<Calc, "chart">,
-  UndoType = InferTrick<Calc, "undo">,
+  Result = InferTrick<Calc, "result">,
   Snapshot = InferTrick<Calc, "snapshot">,
 > {
   calc: Calc;
-  scores: [Score, Chart][]; // scores[i] contains the action to move from i -> i+1
-  undos: UndoType[]; // undo[i] contains the action to undo from i -> i-1
+  readonly scores: Score[]; // scores[i] contains the action to move from i -> i+1
+  results: Result[]; // results[i] contains the action to undo from i -> i-1
   snapshots: Snapshot[];
   currentIndex: number;
   snapshotInterval: number;
 
-  constructor(calc: Calc, scores: [Score, Chart][], options: { snapshotInterval?: number } = {}) {
+  constructor(calc: Calc, scores: Score[], options: { snapshotInterval?: number } = {}) {
     this.calc = calc;
     this.scores = scores;
-    this.undos = [];
+    this.results = [];
     this.snapshots = [];
     this.currentIndex = 0;
 
@@ -40,27 +40,18 @@ export class RatingHistory<
       throw new Error("Scores array is empty; must pass at least one score to RatingHistory");
     }
 
-    const [score, chart] = this.scores[0]!;
-    const undo = this.calc.addScore(score, chart);
-    this.undos.push(undo);
+    const score = this.scores[0]!;
+    const undo = this.calc.addScore(score);
+    this.results.push(undo);
   }
 
   get lastExploredIndex() {
-    return this.undos.length - 1;
+    return this.results.length - 1;
   }
 
   get length() {
     return this.scores.length;
   }
-
-  // has problems with calling addScore() when calculator is seeked somewhere in the middle
-  // addScore(score: Score, chart: Chart) {
-  //     let r = this.calc.addScore(score, chart);
-  //     this.scores.push([score, chart]);
-  //     this.undos.push(r);
-  //     this.currentIndex++;
-  //     return r;
-  // }
 
   closestSnapshot(index: number): { snapshot: Snapshot; index: number } {
     let snapshotIndex = Math.round(index / this.snapshotInterval);
@@ -95,9 +86,9 @@ export class RatingHistory<
         if (this.currentIndex % this.snapshotInterval === 0) {
           this.snapshots.push(this.calc.makeSnapshot());
         }
-        const [score, chart] = this.scores[this.currentIndex + 1]!;
-        const r = this.calc.addScore(score, chart);
-        this.undos.push(r);
+        const score = this.scores[this.currentIndex + 1]!;
+        const r = this.calc.addScore(score);
+        this.results.push(r);
         this.currentIndex++;
       }
       // maybe put a snapshot at the last score too --
@@ -122,12 +113,12 @@ export class RatingHistory<
     // seek by scores
     if (index < this.currentIndex) {
       for (let i = this.currentIndex; i > index; i--) {
-        this.calc.undoScore(this.undos[i]!);
+        this.calc.undoScore(this.results[i]!);
       }
     } else if (index > this.currentIndex) {
       for (let i = this.currentIndex; i < index; i++) {
-        const [score, chart] = this.scores[i + 1]!;
-        this.calc.addScore(score, chart);
+        const score = this.scores[i + 1]!;
+        this.calc.addScore(score);
       }
     }
     this.currentIndex = index;
