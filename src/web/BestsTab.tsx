@@ -16,7 +16,7 @@ import { BellLamp, ClearLamp, GradeLamp, type OngekiDifficulty } from "../rating
 import { type HistoryHelpers, HistoryProvider } from "./stores/stateStore";
 import type { Mode } from "./types";
 import type { HistoryStore } from "./stores/historyStore";
-import type { OngekiLampDisplay } from "../rating/ongeki/OngekiPersonalBests";
+import type { OngekiLamps } from "../rating/ongeki/types";
 import { FloatingPanel } from "@ark-ui/solid";
 import { Portal } from "solid-js/web";
 import { ArrowDownLeft, Maximize2, Minus, XIcon } from "lucide-solid";
@@ -101,7 +101,7 @@ function ClearLampBadge(props: { lamp: ClearLamp; color?: string }) {
 
 function ChartTile(props_: {
   info: ChartInformation;
-  score: { points: number; lamps: OngekiLampDisplay } | null;
+  score: { points: number; lamps: OngekiLamps } | null;
 }) {
   const [props, others] = splitProps(props_, ["info", "score"]);
 
@@ -131,9 +131,9 @@ function ChartTile(props_: {
 
 function PlayHistoryLamps(props: {
   helpers: HistoryHelpers<Mode.REFRESH>;
-  lamps: { id: number; changed: Partial<OngekiLampDisplay>; lamps: OngekiLampDisplay }[];
+  lamps: { id: number; changed: Partial<OngekiLamps>; lamps: OngekiLamps }[];
 }) {
-  const renderChanged = (changed: Partial<OngekiLampDisplay>) => {
+  const renderChanged = (changed: Partial<OngekiLamps>) => {
     return (
       <>
         <ClearLampBadge lamp={changed.clear} color="black" />

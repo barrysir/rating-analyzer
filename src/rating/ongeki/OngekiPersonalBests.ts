@@ -2,8 +2,7 @@ import type { ChartId, ChartInfo } from "../chartdb/ChartDb";
 import type { HistoricalChartDb } from "../chartdb/HistoricalChartDb";
 import { BellLamp, ClearLamp, GradeLamp } from "../data-types";
 import { indexRegion, getRegion, mapEmplace, objectIsEmpty, pointsToGradeLamp } from "../utils";
-
-export type OngekiLampDisplay = { bell: BellLamp; clear: ClearLamp; grade: GradeLamp };
+import type { OngekiJudgements, OngekiLamps } from "./types";
 
 const bellLampComparison: Record<BellLamp, number> = {
   [BellLamp.NONE]: 0,
@@ -25,13 +24,14 @@ const gradeLampComparison: Record<GradeLamp, number> = {
   [GradeLamp.SSS_PLUS]: 4,
 };
 
-type ScoreInput = {
-  points: number;
-  bells: number;
-  judgements: { cbreak: number; break: number; hit: number; miss: number };
-};
-
-function calculateOngekiLamps(score: ScoreInput, chart: ChartInfo): OngekiLampDisplay {
+function calculateOngekiLamps(
+  score: {
+    points: number;
+    bells: number;
+    judgements: OngekiJudgements;
+  },
+  chart: ChartInfo,
+): OngekiLamps {
   // compute lamps from bell / judgement counts
   const judges = score.judgements;
   let clear: ClearLamp = ClearLamp.NONE;
@@ -57,9 +57,9 @@ function calculateOngekiLamps(score: ScoreInput, chart: ChartInfo): OngekiLampDi
 }
 
 function updateOngekiLamps(
-  existing: OngekiLampDisplay | undefined,
-  incoming: OngekiLampDisplay,
-): { lamps: OngekiLampDisplay; changed: Partial<OngekiLampDisplay> } {
+  existing: OngekiLamps | undefined,
+  incoming: OngekiLamps,
+): { lamps: OngekiLamps; changed: Partial<OngekiLamps> } {
   if (existing === undefined) {
     existing = {
       bell: BellLamp.NONE,
@@ -69,7 +69,7 @@ function updateOngekiLamps(
   }
 
   // update lamps - don't overwrite lamps with a lower tier one
-  const changes = {} as Partial<OngekiLampDisplay>;
+  const changes = {} as Partial<OngekiLamps>;
   if (bellLampComparison[incoming.bell] > bellLampComparison[existing.bell]) {
     changes.bell = incoming.bell;
   }
@@ -85,68 +85,78 @@ function updateOngekiLamps(
   };
 }
 
-export class PersonalBests<Score extends ScoreInput> {
+export class PersonalBests<
+  Score extends {
+    points: number;
+    chart: ChartId;
+    id: number;
+    bells: number;
+    judgements: OngekiJudgements;
+  },
+> {
   // sorted ascending by score index
   plays: Map<ChartId, number[]>;
   pbs: Map<ChartId, number[]>;
-  lamps: Map<
-    ChartId,
-    { id: number; changed: Partial<OngekiLampDisplay>; lamps: OngekiLampDisplay }[]
-  >;
+  lamps: Map<ChartId, { index: number; changed: Partial<OngekiLamps>; lamps: OngekiLamps }[]>;
+  scores: Score[];
 
-  scores: [Score, ChartId][];
   currentIndex: number;
   howManyTimesHasThisChartBeenPlayed: number[];
 
-  constructor(scores: [Score, ChartId][], db: HistoricalChartDb) {
-    this.scores = scores;
+  db: HistoricalChartDb;
+
+  constructor(scores: Score[], db: HistoricalChartDb) {
+    this.db = db;
+
     this.plays = new Map();
     this.pbs = new Map();
     this.lamps = new Map();
+    this.scores = scores;
     this.howManyTimesHasThisChartBeenPlayed = [];
 
-    const currentLamps: Map<ChartId, OngekiLampDisplay> = new Map();
-
     // first, group each score by chart id
-    for (const [index, [score, id]] of scores.entries()) {
-      // add points
-      const plays = mapEmplace(this.plays, id, []);
+    this.currentIndex = 0;
+
+    const currentLamps: Map<ChartId, OngekiLamps> = new Map();
+    for (const [index, score] of scores.entries()) {
+      const chartid = score.chart;
+
+      // add play counts
+      const plays = mapEmplace(this.plays, chartid, []);
       plays.push(index);
       this.howManyTimesHasThisChartBeenPlayed.push(plays.length - 1);
 
       // add pb
-      const currpbindex = this.pbs.get(id)?.at(-1);
+      const currpbindex = this.pbs.get(chartid)?.at(-1);
       if (currpbindex === undefined) {
-        this.pbs.set(id, [index]);
+        this.pbs.set(chartid, [index]);
       } else {
-        const pb = this.scores[currpbindex]![0];
+        const pb = this.scores[currpbindex]!;
         if (pb.points < score.points) {
-          this.pbs.get(id)?.push(index);
+          this.pbs.get(chartid)?.push(index);
         }
       }
 
       // add lamps
-      const chart = db.getChart(id);
+      const chart = this.db.getChart(chartid);
       if (chart === null) {
-        throw new Error();
+        throw new Error(`chart id ${chartid} not found`);
       }
       const scoreLamps = calculateOngekiLamps(score, chart);
-      const { lamps: newLamps, changed } = updateOngekiLamps(currentLamps.get(id), scoreLamps);
+      const { lamps: newLamps, changed } = updateOngekiLamps(currentLamps.get(chartid), scoreLamps);
 
-      if (currentLamps.get(id) === undefined || !objectIsEmpty(changed)) {
-        mapEmplace(this.lamps, id, []).push({ id: index, changed, lamps: newLamps });
+      if (currentLamps.get(chartid) === undefined || !objectIsEmpty(changed)) {
+        mapEmplace(this.lamps, chartid, []).push({ index, changed, lamps: newLamps });
       }
-      currentLamps.set(id, newLamps);
+      currentLamps.set(chartid, newLamps);
     }
-
-    this.currentIndex = this.scores.length;
   }
 
   /**
    * Get the personal best score and lamps for a given chart.
    * If the song hasn't been played yet, return null.
    */
-  getBest(chartid: ChartId): { score: Score; lamps: OngekiLampDisplay } | null {
+  getBest(chartid: ChartId): { score: Score; lamps: OngekiLamps } | null {
     // if this chart has no plays, return null
     const scoreIndexes = this.pbs.get(chartid);
     if (scoreIndexes === undefined) {
@@ -164,10 +174,10 @@ export class PersonalBests<Score extends ScoreInput> {
     if (allLamps === undefined) {
       console.log(chartid, scoreIndexes);
     }
-    const currLamps = getRegion(allLamps, this.currentIndex, (v) => v.id)!.lamps;
+    const currLamps = getRegion(allLamps, this.currentIndex, (v) => v.index)!.lamps;
 
     return {
-      score: this.scores[scoreIndex]![0],
+      score: this.scores[scoreIndex]!,
       lamps: currLamps,
     };
   }
@@ -184,10 +194,10 @@ export class PersonalBests<Score extends ScoreInput> {
     }
 
     const allLamps = this.lamps.get(chartid)!;
-    const mostRecentLampIndex = indexRegion(allLamps, this.currentIndex, (v) => v.id)!;
+    const mostRecentLampIndex = indexRegion(allLamps, this.currentIndex, (v) => v.index)!;
 
     return {
-      scores: scoreIndexes.slice(0, mostRecentScoreIndex + 1).map((i) => this.scores[i]![0]),
+      scores: scoreIndexes.slice(0, mostRecentScoreIndex + 1).map((i) => this.scores[i]!),
       lamps: allLamps.slice(0, mostRecentLampIndex + 1),
     };
   }
