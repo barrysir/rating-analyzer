@@ -4,7 +4,7 @@ import { HistoricalChartDb } from "../rating/chartdb/HistoricalChartDb";
 import type { SongData } from "../rating/data/SongData";
 import { BellLamp, ClearLamp, type OngekiDifficulty } from "../rating/data-types";
 import { VersionChangeHistory } from "../rating/VersionChangeHistory";
-import { PersonalBests } from "../rating/ongeki/OngekiPersonalBests";
+import { OngekiPersonalBests } from "../rating/ongeki/OngekiPersonalBests";
 import { ImprovementTracker } from "./ImprovementTracker";
 import { OngekiRefreshCalculator } from "../rating/ongeki/OngekiRefreshCalculator";
 import { ImprovementRefreshTracker } from "./ImprovementRefreshTracker";
@@ -347,7 +347,7 @@ export function createHistory<M extends Mode>(
   });
 
   // TODO: properly implement the db argument here...
-  const bests = new PersonalBests(scoresArray, versionChanges.at(-1)?.db);
+  const bests = new OngekiPersonalBests(scoresArray, versionChanges.at(-1)?.db);
 
   const chartData: ChartDataType<M> = getRefresh.makeChartData();
 

@@ -1,7 +1,7 @@
-import type { PersonalBests } from "../rating/ongeki/OngekiPersonalBests";
+import type { OngekiPersonalBests } from "../rating/ongeki/OngekiPersonalBests";
 
 export function PersonalBestRenderer<Score extends { points: number }>(props: {
-  bests: PersonalBests<Score>;
+  bests: OngekiPersonalBests<Score>;
 }) {
   const asdf = () => {
     const a = [];

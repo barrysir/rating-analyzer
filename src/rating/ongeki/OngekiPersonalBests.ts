@@ -85,7 +85,7 @@ function updateOngekiLamps(
   };
 }
 
-export class PersonalBests<
+export class OngekiPersonalBests<
   Score extends {
     points: number;
     chart: ChartId;
