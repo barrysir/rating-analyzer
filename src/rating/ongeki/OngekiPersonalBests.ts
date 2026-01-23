@@ -98,7 +98,7 @@ export class OngekiPersonalBests<
   plays: Map<ChartId, number[]>;
   pbs: Map<ChartId, number[]>;
   lamps: Map<ChartId, { index: number; changed: Partial<OngekiLamps>; lamps: OngekiLamps }[]>;
-  scores: Score[];
+  readonly scores: Score[];
 
   currentIndex: number;
   howManyTimesHasThisChartBeenPlayed: number[];
