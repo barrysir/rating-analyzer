@@ -1,4 +1,4 @@
-import type { PersonalBests } from "../rating/PersonalBests";
+import type { PersonalBests } from "../rating/ongeki/OngekiPersonalBests";
 
 export function PersonalBestRenderer<Score extends { points: number }>(props: {
   bests: PersonalBests<Score>;

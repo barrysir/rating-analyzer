@@ -16,7 +16,7 @@ import { BellLamp, ClearLamp, GradeLamp, type OngekiDifficulty } from "../rating
 import { type HistoryHelpers, HistoryProvider } from "./stores/stateStore";
 import type { Mode } from "./types";
 import type { HistoryStore } from "./stores/historyStore";
-import type { OngekiLampDisplay } from "../rating/PersonalBests";
+import type { OngekiLampDisplay } from "../rating/ongeki/OngekiPersonalBests";
 import { FloatingPanel } from "@ark-ui/solid";
 import { Portal } from "solid-js/web";
 import { ArrowDownLeft, Maximize2, Minus, XIcon } from "lucide-solid";
@@ -316,9 +316,9 @@ export function BestsTab<M extends Mode>(props: {
                     score === null
                       ? null
                       : {
-                          points: score.score.points,
-                          lamps: score.lamps,
-                        };
+                        points: score.score.points,
+                        lamps: score.lamps,
+                      };
                   return (
                     <ChartTile
                       info={info}

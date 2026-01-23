@@ -4,7 +4,7 @@ import { HistoricalChartDb } from "../rating/chartdb/HistoricalChartDb";
 import type { SongData } from "../rating/data/SongData";
 import { BellLamp, ClearLamp, type OngekiDifficulty } from "../rating/data-types";
 import { VersionChangeHistory } from "../rating/VersionChangeHistory";
-import { PersonalBests } from "../rating/PersonalBests";
+import { PersonalBests } from "../rating/ongeki/OngekiPersonalBests";
 import { ImprovementTracker } from "./ImprovementTracker";
 import { OngekiRefreshCalculator } from "../rating/ongeki/OngekiRefreshCalculator";
 import { ImprovementRefreshTracker } from "./ImprovementRefreshTracker";
