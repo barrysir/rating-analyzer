@@ -1,19 +1,38 @@
 import type { Game } from "../../Game";
 import type { Difficulty } from "../generics";
-import type { ChartDbFileSchema } from "./ChartDbFileSchema";
 import type { Song } from "../generics";
 import type { Chart } from "../generics";
 import type { ChartId } from "./ChartDbTypes";
 import type { ChartInfo } from "../generics";
 import { makeChartId, parseChartId } from "./helpers";
+import { assertNotUndefined } from "../utils";
+import type { ChartDbFile } from "./ChartDbFile";
 
 export abstract class BaseChartDb<G extends Game> {
-  private data: ChartDbFileSchema<true, G>;
+  private data: ChartDbFile<G>;
   private options: { date: Date | null; omnimix: boolean };
 
-  constructor(data: ChartDbFileSchema<true, G>, options: { date: Date | null; omnimix: boolean }) {
+  constructor(data: ChartDbFile<G>, options: { date: Date | null; omnimix: boolean }) {
     this.options = options;
     this.data = data;
+  }
+
+  getVersion() {
+    const date = this.options.date;
+
+    if (date === null) {
+      const v = this.data.newVersions.at(-1);
+      assertNotUndefined(v);
+      return v;
+    }
+    // Find the appropriate version for the given date
+    // The date falls under the latest version whose start date is <= the given date
+    for (const version of this.data.newVersions) {
+      if (date >= version.date) {
+        return version;
+      }
+    }
+    throw new Error(`No version found for date ${date}`);
   }
 
   getSong(tag: string): Song<G> | null {

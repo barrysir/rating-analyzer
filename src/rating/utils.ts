@@ -1,5 +1,14 @@
 import { GradeLamp } from "./data-types";
 
+export function assertNotUndefined<T>(v: T | null | undefined, message?: string): asserts v is T {
+  if (v === undefined || v === null) {
+    if (message === undefined) {
+      message = "Expected non-null or non-undefined value";
+    }
+    throw new Error(`ASSERT ERROR: ${message}`);
+  }
+}
+
 /** Returns the proper insertion index in an ascending sorted array. In a tie, it returns the left-most element. */
 export function insertionIndexAsc<T>(array: T[], score: T, key: (value: T) => number): number {
   let low = 0;
