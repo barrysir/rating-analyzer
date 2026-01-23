@@ -1,4 +1,4 @@
-import type { OngekiDifficulty } from "../data-types";
+import type { OngekiDifficulty } from "../ongeki/types";
 
 type SongDataVersions = {
   name: string;

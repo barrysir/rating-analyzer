@@ -12,7 +12,8 @@ import {
 import { makeChartId } from "../get-kamai/convert-kamai-chart-id";
 import type { ChartId } from "../rating/chartdb/ChartDb";
 import type { HistoricalChartDb } from "../rating/chartdb/HistoricalChartDb";
-import { BellLamp, ClearLamp, GradeLamp, type OngekiDifficulty } from "../rating/data-types";
+import { type OngekiDifficulty } from "../rating/ongeki/types";
+import { BellLamp, ClearLamp, GradeLamp } from "../rating/ongeki/types";
 import { type HistoryHelpers, HistoryProvider } from "./stores/stateStore";
 import type { Mode } from "./types";
 import type { HistoryStore } from "./stores/historyStore";

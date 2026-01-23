@@ -1,5 +1,5 @@
 import type { ChartDb, ChartId } from "../chartdb/ChartDb";
-import { BellLamp, ClearLamp, GradeLamp } from "../data-types";
+import { BellLamp, ClearLamp, GradeLamp } from "./types";
 import { BestFrame, type BestFrameSnapshot, type UndoScore as BestUndo } from "../frames/BestFrame";
 import { lerp, pointsToGradeLamp } from "../utils";
 

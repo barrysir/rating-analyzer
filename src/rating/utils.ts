@@ -1,4 +1,4 @@
-import { GradeLamp } from "./data-types";
+import { GradeLamp } from "./ongeki/types";
 
 export function assertNotUndefined<T>(v: T | null | undefined, message?: string): asserts v is T {
   if (v === undefined || v === null) {

@@ -1,5 +1,3 @@
-import type { BellLamp, ClearLamp, GradeLamp } from "../data-types";
-
 export const OngekiDifficulty = {
   BASIC: "BASIC",
   ADVANCED: "ADVANCED",
@@ -17,3 +15,25 @@ export type OngekiChart = {
 
 export type OngekiJudgements = { cbreak: number; break: number; hit: number; miss: number };
 export type OngekiLamps = { bell: BellLamp; clear: ClearLamp; grade: GradeLamp };
+export const BellLamp = {
+  NONE: "none",
+  FB: "fb",
+} as const;
+export type BellLamp = (typeof BellLamp)[keyof typeof BellLamp];
+
+export const ClearLamp = {
+  NONE: "none",
+  FC: "fc",
+  AB: "ab",
+  ACB: "ab+",
+} as const;
+export type ClearLamp = (typeof ClearLamp)[keyof typeof ClearLamp];
+
+export const GradeLamp = {
+  NONE: "none",
+  S: "S",
+  SS: "SS",
+  SSS: "SSS",
+  SSS_PLUS: "SSS+",
+} as const;
+export type GradeLamp = (typeof GradeLamp)[keyof typeof GradeLamp];

@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import { getRegion } from "../../rating/utils";
 import { settings } from "../stores/settingsStore";
-import { BellLamp, ClearLamp, type GradeLamp } from "../../rating/data-types";
+import { BellLamp, ClearLamp, type GradeLamp } from "../../rating/ongeki/types";
 import {
   getPlatinumInformation,
   getPlatinumStarBorder,

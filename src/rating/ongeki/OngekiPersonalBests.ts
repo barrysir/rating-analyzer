@@ -1,6 +1,6 @@
 import type { ChartId, ChartInfo } from "../chartdb/ChartDb";
 import type { HistoricalChartDb } from "../chartdb/HistoricalChartDb";
-import { BellLamp, ClearLamp, GradeLamp } from "../data-types";
+import { BellLamp, ClearLamp, GradeLamp } from "./types";
 import { indexRegion, getRegion, mapEmplace, objectIsEmpty, pointsToGradeLamp } from "../utils";
 import type { OngekiJudgements, OngekiLamps } from "./types";
 

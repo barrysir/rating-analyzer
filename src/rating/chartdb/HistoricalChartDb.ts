@@ -1,7 +1,7 @@
 // if no date provided, will assume the song data
 
 import { indexRegion } from "../utils";
-import { OngekiDifficulty } from "../data-types";
+import { OngekiDifficulty } from "../ongeki/types";
 import type { ChartDb, ChartId } from "./ChartDb";
 import type { Song, SongData } from "../data/SongData";
 import { makeChartId, parseChartId } from "../../get-kamai/convert-kamai-chart-id";

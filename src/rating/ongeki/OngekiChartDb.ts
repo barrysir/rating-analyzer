@@ -4,7 +4,7 @@ import type { Chart } from "../generics";
 import type { ChartId } from "../chartdb-new/ChartDbTypes";
 import type { ChartInfo } from "../generics";
 import { BaseChartDb } from "../chartdb-new/BaseChartDb";
-import { OngekiDifficulty } from "../data-types";
+import { OngekiDifficulty } from "./types";
 import type { Difficulty } from "../generics";
 
 type G = Game.ONGEKI;

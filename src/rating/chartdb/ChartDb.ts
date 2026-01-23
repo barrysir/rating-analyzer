@@ -1,4 +1,4 @@
-import type { OngekiDifficulty } from "../data-types";
+import type { OngekiDifficulty } from "../ongeki/types";
 import type { Song } from "../data/SongData";
 import type { UniqueType } from "../utils";
 

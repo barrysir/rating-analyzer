@@ -1,5 +1,5 @@
 import type { ChartId } from "../rating/chartdb/ChartDb";
-import { OngekiDifficulty } from "../rating/data-types";
+import { OngekiDifficulty } from "../rating/ongeki/types";
 import type { UserScoreDatabase } from "../UserScoreDatabase";
 import type { KamaiChart, KamaiScore } from "./kamai-types";
 

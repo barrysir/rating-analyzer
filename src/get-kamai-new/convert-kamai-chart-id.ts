@@ -1,6 +1,6 @@
 import type { Game } from "../Game";
 import { makeChartId } from "../rating/chartdb-new/helpers";
-import { OngekiDifficulty } from "../rating/data-types";
+import { OngekiDifficulty } from "../rating/ongeki/types";
 import type { Difficulty } from "../rating/generics";
 import type { UserScoreDatabase } from "../rating/scoredb/ScoreDbFileSchema";
 import type { KamaiChart, KamaiScore } from "./kamai-types";
