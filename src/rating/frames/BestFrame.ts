@@ -2,7 +2,7 @@ import type { ChartId } from "../chartdb/ChartDb";
 import { insertionIndexDesc } from "../utils";
 
 type InsertUndo = number;
-type PopUndo<Score> = { id: ChartId; score: Score };
+type PopUndo<Score> = Score;
 type UpdateUndo<Score> = { curr: number; next: number; oldScore: Score };
 
 export type UndoScore<Score> =
@@ -11,7 +11,7 @@ export type UndoScore<Score> =
   | { updated: UpdateUndo<Score> };
 
 export type BestFrameSnapshot<Score> = {
-  frame: { id: ChartId; score: Score }[];
+  frame: Score[];
   rating: number;
 };
 
@@ -36,8 +36,8 @@ function moveIndex<T>(array: T[], a: number, b: number) {
  *  - keeps track of the best N rated scores
  *  - duplicates are not allowed / only one score is allowed per chart
  */
-export class BestFrame<Score extends { rating: number }> {
-  frame: { id: ChartId; score: Score }[]; // scores sorted descending by rating
+export class BestFrame<Score extends { rating: number; chart: ChartId }> {
+  frame: Score[]; // scores sorted descending by rating
 
   // this is a private variable so people don't confusedly use it instead of totalRating
   #rating: number; // current total rating in frame
@@ -74,9 +74,9 @@ export class BestFrame<Score extends { rating: number }> {
     return this.totalRating / this.totalSize;
   }
 
-  addScore(t: Score, chartID: ChartId): UndoScore<Score> {
+  addScore(t: Score): UndoScore<Score> {
     // let before = this.makeSnapshot();
-    const result = this._addScore(t, chartID);
+    const result = this._addScore(t);
 
     // if (!this.validateFrame()) {
     //   console.log(before);
@@ -86,9 +86,9 @@ export class BestFrame<Score extends { rating: number }> {
     return result;
   }
 
-  _addScore(t: Score, chartID: ChartId): UndoScore<Score> {
+  _addScore(t: Score): UndoScore<Score> {
     // Check if a score for this chart already exists
-    const existingScore = this._findScore(chartID);
+    const existingScore = this._findScore(t.chart);
     if (existingScore !== null) {
       // If the new score has higher rating, update, otherwise ignore
       const [existingEntry, index] = existingScore;
@@ -102,72 +102,67 @@ export class BestFrame<Score extends { rating: number }> {
 
     // If there is room, add score to frame
     if (this.frame.length < this.max) {
-      const inserted = this._insert(chartID, t);
+      const inserted = this._insert(t);
       return { inserted };
     }
 
     // if rating is too low for the frame, then skip
-    if (t.rating <= this.frame.at(-1)!.score.rating) {
+    if (t.rating <= this.frame.at(-1)!.rating) {
       return null;
     }
 
     // add score to frame and remove lowest score
-    const inserted = this._insert(chartID, t);
+    const inserted = this._insert(t);
     const removed = this._pop();
     return { inserted, removed };
   }
 
   _findScore(chartID: ChartId): [Score, number] | null {
-    const index = this.frame.findIndex(({ id, score }) => chartID === id);
+    const index = this.frame.findIndex((score) => chartID === score.chart);
     if (index === -1) {
       return null;
     }
-    return [this.frame[index]!.score, index];
+    return [this.frame[index]!, index];
   }
 
-  _insert(id: ChartId, score: Score): InsertUndo {
-    const pair = { id, score };
-    const insertIndex = insertionIndexDesc(this.frame, pair, (c) => c!.score.rating);
-    this.frame.splice(insertIndex, 0, pair);
+  _insert(score: Score): InsertUndo {
+    const insertIndex = insertionIndexDesc(this.frame, score, (c) => c!.rating);
+    this.frame.splice(insertIndex, 0, score);
     this.#rating += score.rating;
     return insertIndex;
   }
 
   _undoInsert(index: InsertUndo) {
-    const { score: removedScore } = this.frame.splice(index, 1)[0]!;
+    const removedScore = this.frame.splice(index, 1)[0]!;
     this.#rating -= removedScore.rating;
   }
 
   _pop(): PopUndo<Score> {
-    const { id, score } = this.frame.pop()!;
+    const score = this.frame.pop()!;
     this.#rating -= score.rating;
-    return { id: id, score: score };
+    return score;
   }
 
   _undoPop(obj: PopUndo<Score>) {
     this.frame.push(obj);
-    this.#rating += obj.score.rating;
+    this.#rating += obj.rating;
   }
 
   _update(index: number, score: Score): UpdateUndo<Score> {
     // hack here to get insertionIndexDesc to work
-    const newIndex = insertionIndexDesc(
-      this.frame,
-      { id: "fake", score },
-      ({ id, score }) => score.rating,
-    );
-    const oldScore = this.frame[index]!.score;
-    this.frame[index]!.score = score;
+    const newIndex = insertionIndexDesc(this.frame, score, (score) => score.rating);
+    const oldScore = this.frame[index]!;
+    this.frame[index] = score;
     moveIndex(this.frame, index, newIndex);
     this.#rating += score.rating - oldScore.rating;
     return { curr: index, next: newIndex, oldScore: oldScore };
   }
 
   _undoUpdate(obj: UpdateUndo<Score>) {
-    const currScore = this.frame[obj.next]!.score;
+    const currScore = this.frame[obj.next]!;
     this.#rating += obj.oldScore.rating - currScore.rating;
     moveIndex(this.frame, obj.next, obj.curr);
-    this.frame[obj.curr]!.score = obj.oldScore;
+    this.frame[obj.curr] = obj.oldScore;
   }
 
   undoScore(undo: UndoScore<Score>) {
@@ -195,7 +190,7 @@ export class BestFrame<Score extends { rating: number }> {
 
   validateFrame() {
     for (let i = 1; i < this.frame.length; i++) {
-      if (this.frame.at(i)?.score.rating < this.frame.at(i + 1)?.score.rating) {
+      if (this.frame.at(i)?.rating < this.frame.at(i + 1)?.rating) {
         return false;
       }
     }

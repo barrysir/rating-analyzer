@@ -3,13 +3,13 @@ import { insertionIndexDesc, minIndex } from "../utils";
 
 type PushUndo = { inserted: number };
 type PopUndo<Score> = {
-  removed: { index: number; age: number; score: { id: ChartId; score: Score } };
+  removed: { index: number; age: number; score: Score };
 };
 
 export type UndoScore<Score> = PushUndo | PopUndo<Score>;
 
 export type AgeFrameSnapshot<Score> = {
-  byRating: { id: ChartId; score: Score }[];
+  byRating: Score[];
   age: number[];
   ageCounter: number;
   totalRating: number;
@@ -20,7 +20,7 @@ export type AgeFrameSnapshot<Score> = {
  */
 export class AgeFrame<Score extends { rating: number }> {
   // scores in frame, sorted descending by rating
-  byRating: { id: ChartId; score: Score }[];
+  byRating: Score[];
   age: number[];
   ageCounter: number;
   totalRating: number;
@@ -52,10 +52,9 @@ export class AgeFrame<Score extends { rating: number }> {
     return this.byRating.length;
   }
 
-  push(id: ChartId, score: Score): PushUndo {
-    const pair = { id, score };
-    const index = insertionIndexDesc(this.byRating, pair, (s) => s.score.rating);
-    this.byRating.splice(index, 0, pair);
+  push(score: Score): PushUndo {
+    const index = insertionIndexDesc(this.byRating, score, (s) => s.rating);
+    this.byRating.splice(index, 0, score);
     this.age.splice(index, 0, this.ageCounter);
     this.ageCounter++;
     this.totalRating += score.rating;
@@ -76,7 +75,7 @@ export class AgeFrame<Score extends { rating: number }> {
     }
 
     //  - find slice [i..] where all scores have lower rating
-    const firstScoreWithLowerRating = this.byRating.findIndex((v) => v.score.rating < rating);
+    const firstScoreWithLowerRating = this.byRating.findIndex((v) => v.rating < rating);
 
     //  - find minimum age in [i..]
     let ageIndex = firstScoreWithLowerRating;
@@ -94,13 +93,13 @@ export class AgeFrame<Score extends { rating: number }> {
   popIndex(index: number): PopUndo<Score> {
     const deletedScore = this.byRating.splice(index, 1)[0]!;
     const deletedAge = this.age.splice(index, 1)[0]!;
-    this.totalRating -= deletedScore.score.rating;
+    this.totalRating -= deletedScore.rating;
     return { removed: { index: index, age: deletedAge, score: deletedScore } };
   }
 
   undoScore(undo: UndoScore<Score>) {
     if ("inserted" in undo) {
-      const scoreRating = this.byRating[undo.inserted]!.score.rating;
+      const scoreRating = this.byRating[undo.inserted]!.rating;
       this.byRating.splice(undo.inserted, 1);
       this.age.splice(undo.inserted, 1);
       this.totalRating -= scoreRating;
@@ -108,7 +107,7 @@ export class AgeFrame<Score extends { rating: number }> {
       const removed = undo.removed;
       this.byRating.splice(removed.index, 0, removed.score);
       this.age.splice(removed.index, 0, removed.age);
-      this.totalRating += removed.score.score.rating;
+      this.totalRating += removed.score.rating;
     }
   }
 }

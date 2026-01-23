@@ -3,10 +3,10 @@ import { AgeFrame, type AgeFrameSnapshot } from "./AgeFrame";
 
 export type UndoScore<Score> = null | {
   inserted: number;
-  removed?: { index: number; age: number; score: { id: ChartId; score: Score } };
+  removed?: { index: number; age: number; score: Score };
 };
 
-export class OngekiRecentFrame<Score extends { points: number; rating: number }> {
+export class OngekiRecentFrame<Score extends { points: number; rating: number; chart: ChartId }> {
   frame: AgeFrame<Score>;
   numTop: number;
   numMax: number;
@@ -28,9 +28,7 @@ export class OngekiRecentFrame<Score extends { points: number; rating: number }>
     this.frame.loadSnapshot(snapshot);
   }
 
-  getTop(
-    options: { mode: "age" | "top" | "all" } = { mode: "top" },
-  ): { id: ChartId; score: Score }[] {
+  getTop(options: { mode: "age" | "top" | "all" } = { mode: "top" }): Score[] {
     switch (options.mode) {
       case "age":
         // todo
@@ -42,35 +40,35 @@ export class OngekiRecentFrame<Score extends { points: number; rating: number }>
     }
   }
 
-  addScore(score: Score, chart: { chartId: ChartId; isLunatic: boolean }): UndoScore<Score> {
+  addScore(score: Score, extraChartInfo: { isLunatic: boolean }): UndoScore<Score> {
     // Don't include LUNATIC songs in recent
-    if (chart.isLunatic) {
+    if (extraChartInfo.isLunatic) {
       return null;
     }
 
     // if the frame is not full yet, add the score
     if (this.frame.length < this.numMax) {
-      return this.frame.push(chart.chartId, score);
+      return this.frame.push(score);
     }
 
     // if the score is in the top 10 ratings
     const topScores = this.frame.byRating.slice(0, this.numTop);
-    if (score.rating >= topScores[topScores.length - 1]!.score.rating) {
+    if (score.rating >= topScores[topScores.length - 1]!.rating) {
       // kick out the oldest score with lower rating
       const removed = this.frame.popOldestWithLowerRating(score.rating);
       // add the current score to the front
-      const inserted = this.frame.push(chart.chartId, score);
+      const inserted = this.frame.push(score);
       return { ...removed, ...inserted };
 
       // if score is better than the lowest score in the top 10, then skip this score
-    } else if (score.points >= Math.min(...topScores.map((s) => s.score.points))) {
+    } else if (score.points >= Math.min(...topScores.map((s) => s.points))) {
       // do nothing
       return null;
     } else {
       // remove the oldest score
       // add the current score as the newest
       const removed = this.frame.popOldest();
-      const inserted = this.frame.push(chart.chartId, score);
+      const inserted = this.frame.push(score);
       return { ...removed, ...inserted };
     }
   }
@@ -90,7 +88,7 @@ export class OngekiRecentFrame<Score extends { points: number; rating: number }>
     if (this.#temporaryRating !== null) {
       return this.#temporaryRating;
     }
-    return this.frame.byRating.slice(0, this.numTop).reduce((sum, x) => sum + x.score.rating, 0);
+    return this.frame.byRating.slice(0, this.numTop).reduce((sum, x) => sum + x.rating, 0);
   }
 
   get overallRating(): number {
