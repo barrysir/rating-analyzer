@@ -142,30 +142,18 @@ function pRating(
 
 // --------------------------------------
 
-type WithExtra<Extra, T> = Extra extends undefined ? T : T & { extra: Extra };
-type OngekiScore<Extra> = WithExtra<Extra, { points: number; rating: number }>;
-type PlatinumScore<Extra> = WithExtra<Extra, { platinum: number; rating: number }>;
+type OngekiScore = { points: number; rating: number; chart: ChartId; id: number };
+type PlatinumScore = { platinum: number; rating: number; chart: ChartId; id: number };
 
-type ScoreInput<Extra> = WithExtra<
-  Extra,
-  { points: number; platinum: number } & (
-    | { bells: number; judgements: { cbreak: number; break: number; hit: number; miss: number } }
-    | { lamps: { bell: BellLamp; clear: ClearLamp; grade?: GradeLamp } }
-  )
->;
-
-type LampUndo = null | { chartId: ChartId; prevLamps: LampDisplay | null };
-
-type InnerUndoScore<Extra> = {
-  best?: BestUndo<OngekiScore<Extra>>;
-  new?: BestUndo<OngekiScore<Extra>>;
-  naive: BestUndo<OngekiScore<Extra>>;
-  plat: BestUndo<PlatinumScore<Extra>>;
-  lamps: LampUndo;
+type InnerUndoScore = {
+  best?: BestUndo<OngekiScore>;
+  new?: BestUndo<OngekiScore>;
+  naive: BestUndo<OngekiScore>;
+  plat: BestUndo<PlatinumScore>;
 };
 
-type UndoScore<Extra> = {
-  undo: InnerUndoScore<Extra>;
+type CalcResult = {
+  undo: InnerUndoScore;
   rating: number;
   algo: RefreshTechScoreAlgo;
   platRating: number;
@@ -174,22 +162,19 @@ type UndoScore<Extra> = {
 
 type LampDisplay = { bell: BellLamp; clear: ClearLamp; grade: GradeLamp };
 
-type OngekiRefreshCalculatorSnapshot<Extra> = {
-  best: BestFrameSnapshot<OngekiScore<Extra>>;
-  new: BestFrameSnapshot<OngekiScore<Extra>>;
-  naive: BestFrameSnapshot<OngekiScore<Extra>>;
-  plat: BestFrameSnapshot<PlatinumScore<Extra>>;
-  lamps: Map<ChartId, LampDisplay>;
+type OngekiRefreshCalculatorSnapshot = {
+  best: BestFrameSnapshot<OngekiScore>;
+  new: BestFrameSnapshot<OngekiScore>;
+  naive: BestFrameSnapshot<OngekiScore>;
+  plat: BestFrameSnapshot<PlatinumScore>;
 };
 
-export class OngekiRefreshCalculator<Extra = undefined> {
+export class OngekiRefreshCalculator {
   db: ChartDb;
-  best: BestFrame<OngekiScore<Extra>>;
-  new: BestFrame<OngekiScore<Extra>>;
-  naive: BestFrame<OngekiScore<Extra>>;
-  plat: BestFrame<PlatinumScore<Extra>>;
-
-  lamps: Map<ChartId, LampDisplay>;
+  best: BestFrame<OngekiScore>;
+  new: BestFrame<OngekiScore>;
+  naive: BestFrame<OngekiScore>;
+  plat: BestFrame<PlatinumScore>;
 
   constructor(db: ChartDb) {
     this.db = db;
@@ -197,151 +182,69 @@ export class OngekiRefreshCalculator<Extra = undefined> {
     this.new = new BestFrame(10);
     this.naive = new BestFrame(60);
     this.plat = new BestFrame(50);
-    this.lamps = new Map();
   }
 
-  static create<Extra>() {
-    return (db: ChartDb) => new OngekiRefreshCalculator<Extra>(db);
-  }
-
-  makeSnapshot(): OngekiRefreshCalculatorSnapshot<Extra> {
+  makeSnapshot(): OngekiRefreshCalculatorSnapshot {
     return {
       best: this.best.makeSnapshot(),
       new: this.new.makeSnapshot(),
       naive: this.naive.makeSnapshot(),
       plat: this.plat.makeSnapshot(),
-      lamps: structuredClone(this.lamps),
     };
   }
 
-  loadSnapshot(snapshot: OngekiRefreshCalculatorSnapshot<Extra>) {
+  loadSnapshot(snapshot: OngekiRefreshCalculatorSnapshot) {
     this.best.loadSnapshot(snapshot.best);
     this.new.loadSnapshot(snapshot.new);
     this.naive.loadSnapshot(snapshot.naive);
     this.plat.loadSnapshot(snapshot.plat);
-    this.lamps = structuredClone(snapshot.lamps);
   }
 
-  // TODO: make this accept a Partial<LampDisplay> so API is easier to use
-  updateLamps(
-    lamps: LampDisplay,
-    chartId: ChartId,
-  ): {} & { lamps: LampDisplay; changed: LampUndo } {
-    let existingLamps = this.lamps.get(chartId);
-    if (existingLamps === undefined) {
-      this.lamps.set(chartId, lamps);
-      existingLamps = lamps;
-      return {
-        lamps: existingLamps,
-        changed: { chartId, prevLamps: null },
-      };
-    } else {
-      // update lamps - don't overwrite lamps with a lower tier one
-      const prevLamps = structuredClone(existingLamps);
-      let changed = false;
-      if (bellLampBonus[lamps.bell] > bellLampBonus[existingLamps.bell]) {
-        existingLamps.bell = lamps.bell;
-        changed = true;
-      }
-      if (clearLampBonus[lamps.clear] > clearLampBonus[existingLamps.clear]) {
-        existingLamps.clear = lamps.clear;
-        changed = true;
-      }
-      if (gradeLampBonus[lamps.grade] > gradeLampBonus[existingLamps.grade]) {
-        existingLamps.grade = lamps.grade;
-        changed = true;
-      }
-      this.lamps.set(chartId, existingLamps);
-      return {
-        lamps: existingLamps,
-        changed: changed === false ? null : { chartId, prevLamps },
-      };
-    }
-  }
-
-  undoLamps(changed: LampUndo) {
-    if (changed == null) {
-      return;
-    }
-
-    const lamps = changed.prevLamps;
-    if (lamps === null) {
-      this.lamps.delete(changed.chartId);
-    } else {
-      this.lamps.set(changed.chartId, lamps);
-    }
-  }
-
-  addScore(score: ScoreInput<Extra>, chart: ChartId): UndoScore<Extra> | null {
-    const chartData = this.db.getChart(chart);
+  addScore(score: {
+    points: number;
+    platinum: number;
+    lamps: { bell: BellLamp; clear: ClearLamp; grade: GradeLamp };
+    chart: ChartId;
+    id: number;
+  }): CalcResult | null {
+    const chartData = this.db.getChart(score.chart);
     if (chartData === null) {
       return null;
     }
-    const { internalLevel: level, noteCount, maxPlatinum, maxBells, chartId, isNew } = chartData;
+    const { internalLevel: level, maxPlatinum, isNew } = chartData;
 
-    let scoreLamps: LampDisplay;
-    if ("bells" in score) {
-      // compute lamps from bell / judgement counts
-      const judges = score.judgements;
-      let clear: ClearLamp = ClearLamp.NONE;
-      // make sure that the song was played to completion / all notes in the song received a judgement
-      if (judges.cbreak + judges.break + judges.hit + judges.miss === noteCount) {
-        // normal FC / AB / AB+ detection
-        if (judges.miss === 0) {
-          clear = ClearLamp.FC;
-          if (judges.hit === 0) {
-            clear = ClearLamp.AB;
-            if (judges.break === 0) {
-              clear = ClearLamp.ACB;
-            }
-          }
-        }
-      }
-
-      scoreLamps = {
-        bell: score.bells === maxBells ? BellLamp.FB : BellLamp.NONE,
-        clear: clear,
-        grade: pointsToGradeLamp(score.points),
-      };
-    } else {
-      // use lamps provided in argument
-      // compute grade lamp if not provided
-      if (!("grade" in score.lamps)) {
-        score.lamps.grade = pointsToGradeLamp(score.points);
-      }
-      scoreLamps = score.lamps as LampDisplay;
-    }
-
-    const { lamps, changed } = this.updateLamps(scoreLamps, chartId);
-
-    const optionalScore = "extra" in score ? { extra: score.extra } : {};
-
-    const { rating: normalRating, algo: ratingAlgo } = scoreRating(score.points, lamps, level);
-    const normalScore = {
-      points: score.points,
-      rating: normalRating,
-      ...optionalScore,
-    } as OngekiScore<Extra>;
+    const { rating: normalRating, algo: ratingAlgo } = scoreRating(
+      score.points,
+      score.lamps,
+      level,
+    );
     const { rating: platinumRating, algo: platinumAlgo } = pRating(
       score.platinum,
       maxPlatinum,
       level,
     );
-    const platinumScore = {
+
+    const normalScore: OngekiScore = {
+      points: score.points,
+      rating: normalRating,
+      chart: score.chart,
+      id: score.id,
+    };
+    const platinumScore: PlatinumScore = {
       platinum: score.platinum,
       rating: platinumRating,
-      ...optionalScore,
-    } as PlatinumScore<Extra>;
+      chart: score.chart,
+      id: score.id,
+    };
 
-    const undo: InnerUndoScore<Extra> = {
-      naive: this.naive.addScore(normalScore, chartId),
-      plat: this.plat.addScore(platinumScore, chartId),
-      lamps: changed,
+    const undo: InnerUndoScore = {
+      naive: this.naive.addScore(normalScore),
+      plat: this.plat.addScore(platinumScore),
     };
     if (isNew) {
-      undo.new = this.new.addScore(normalScore, chartId);
+      undo.new = this.new.addScore(normalScore);
     } else {
-      undo.best = this.best.addScore(normalScore, chartId);
+      undo.best = this.best.addScore(normalScore);
     }
     return {
       undo,
@@ -352,7 +255,7 @@ export class OngekiRefreshCalculator<Extra = undefined> {
     };
   }
 
-  undoScore(undo_: UndoScore<Extra> | null) {
+  undoScore(undo_: CalcResult | null) {
     if (undo_ === null) {
       return;
     }
@@ -365,7 +268,6 @@ export class OngekiRefreshCalculator<Extra = undefined> {
     }
     this.naive.undoScore(undo.naive);
     this.plat.undoScore(undo.plat);
-    this.undoLamps(undo.lamps);
   }
 
   get overallRating() {
