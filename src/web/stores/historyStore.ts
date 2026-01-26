@@ -1,6 +1,6 @@
 import { createMutable } from "solid-js/store";
 import type { UserScoreDatabase } from "../../UserScoreDatabase";
-import { createHistory, type HistoryType } from "../Temp";
+import { createHistory, type HistoryType } from "../engine/Temp";
 import type { RatingAlgo as OngekiScoreAlgo } from "../../rating/ongeki/OngekiCalculator";
 import type { KamaiScore } from "../../get-kamai/kamai-types";
 import type { FrameRating as OngekiFrameRating } from "../ImprovementTracker";

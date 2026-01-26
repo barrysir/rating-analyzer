@@ -1,6 +1,6 @@
 import { batch, type JSXElement } from "solid-js";
 import type { UserScoreDatabase } from "../../UserScoreDatabase";
-import type { createHistory } from "../Temp";
+import type { createHistory } from "../engine/Temp";
 import { type HistoryStore, initializeHistory, type VersionInformation } from "./historyStore";
 import { theme } from "./themeStore";
 import type { OngekiTheme } from "../themes/ongeki";
@@ -104,8 +104,8 @@ type RefreshTheme = typeof OngekiTheme;
 export type Theme<M extends Mode> = M extends Mode.ONGEKI
   ? typeof OngekiTheme
   : M extends Mode.REFRESH
-    ? RefreshTheme
-    : never;
+  ? RefreshTheme
+  : never;
 
 export type State<M extends Mode> = {
   mode: M;

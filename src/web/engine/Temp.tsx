@@ -1,25 +1,25 @@
-import type { UserScoreDatabase } from "../UserScoreDatabase";
-import { OngekiCalculator } from "../rating/ongeki/OngekiCalculator";
-import { HistoricalChartDb } from "../rating/chartdb/HistoricalChartDb";
-import type { SongData } from "../rating/data/SongData";
-import { type OngekiDifficulty } from "../rating/ongeki/types";
-import { BellLamp, ClearLamp } from "../rating/ongeki/types";
-import { VersionChangeHistory } from "../rating/VersionChangeHistory";
-import { OngekiPersonalBests } from "../rating/ongeki/OngekiPersonalBests";
-import { ImprovementTracker } from "./ImprovementTracker";
-import { OngekiRefreshCalculator } from "../rating/ongeki/OngekiRefreshCalculator";
-import { ImprovementRefreshTracker } from "./ImprovementRefreshTracker";
+import type { UserScoreDatabase } from "../../UserScoreDatabase";
+import { OngekiCalculator } from "../../rating/ongeki/OngekiCalculator";
+import { HistoricalChartDb } from "../../rating/chartdb/HistoricalChartDb";
+import type { SongData } from "../../rating/data/SongData";
+import { type OngekiDifficulty } from "../../rating/ongeki/types";
+import { BellLamp, ClearLamp } from "../../rating/ongeki/types";
+import { VersionChangeHistory } from "../../rating/VersionChangeHistory";
+import { OngekiPersonalBests } from "../../rating/ongeki/OngekiPersonalBests";
+import { ImprovementTracker } from "../ImprovementTracker";
+import { OngekiRefreshCalculator } from "../../rating/ongeki/OngekiRefreshCalculator";
+import { ImprovementRefreshTracker } from "../ImprovementRefreshTracker";
 import type {
   ChartDataType,
   ExtendedScore,
   HistoryStore,
   VersionImproveRenderData,
   VersionInformation,
-} from "./stores/historyStore";
-import { Mode } from "./types";
-import type { ChartId } from "../rating/chartdb/ChartDb";
-import { addWarning } from "./stores/warningStore";
-import type { KamaiScore } from "../get-kamai/kamai-types";
+} from "../stores/historyStore";
+import { Mode } from "../types";
+import type { ChartId } from "../../rating/chartdb/ChartDb";
+import { addWarning } from "../stores/warningStore";
+import type { KamaiScore } from "../../get-kamai/kamai-types";
 
 function calculateMaxOngekiRating(db: HistoricalChartDb) {
   // Returns a calculator
