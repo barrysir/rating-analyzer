@@ -1,5 +1,5 @@
 import { Game } from "../Game";
-import type { ChartDbFileSchema } from "./chartdb-new/ChartDbFileSchema";
+import type { ParsedChartDbFileSchema } from "./chartdb-new/ChartDbFileSchema";
 import type { OngekiChartInfo } from "./ongeki/OngekiChartDb";
 import type { OngekiChart, OngekiDifficulty } from "./ongeki/types";
 
@@ -12,4 +12,4 @@ export type ChartInfo<G extends Game> = {
 export type Chart<G extends Game> = {
   [Game.ONGEKI]: OngekiChart;
 }[G];
-export type Song<G extends Game> = ChartDbFileSchema<true, G>["songs"][number];
+export type Song<G extends Game> = ParsedChartDbFileSchema<G>["songs"][number];

@@ -40,7 +40,7 @@ export type KamaiChart<G extends Game> = {
 
 export type KamaiScoreData<G extends Game> = {
   [Game.ONGEKI]: KamaiOngekiScoreData;
-};
+}[G];
 
 export type KamaiOngekiScoreData = {
   score: number;

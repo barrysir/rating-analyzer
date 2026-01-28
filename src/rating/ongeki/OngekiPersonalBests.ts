@@ -3,6 +3,7 @@ import type { HistoricalChartDb } from "../chartdb/HistoricalChartDb";
 import { BellLamp, ClearLamp, GradeLamp } from "./types";
 import { indexRegion, getRegion, mapEmplace, objectIsEmpty, pointsToGradeLamp } from "../utils";
 import type { OngekiJudgements, OngekiLamps } from "./types";
+import { OngekiChartDb } from "./OngekiChartDb";
 
 const bellLampComparison: Record<BellLamp, number> = {
   [BellLamp.NONE]: 0,
@@ -103,9 +104,9 @@ export class OngekiPersonalBests<
   currentIndex: number;
   howManyTimesHasThisChartBeenPlayed: number[];
 
-  db: HistoricalChartDb;
+  db: OngekiChartDb;
 
-  constructor(scores: Score[], db: HistoricalChartDb) {
+  constructor(scores: Score[], db: OngekiChartDb) {
     this.db = db;
 
     this.plays = new Map();

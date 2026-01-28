@@ -1,4 +1,4 @@
-
 export enum Game {
-  ONGEKI = "ongeki"
+  ONGEKI = "ongeki",
+  MAIMAI = "maimai",
 }

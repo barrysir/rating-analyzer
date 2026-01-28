@@ -1,11 +1,22 @@
 import { GradeLamp } from "./ongeki/types";
 
+export type ObjectAtLeast<Base> = Base & Record<string, unknown>;
+
 export function assertNotUndefined<T>(v: T | null | undefined, message?: string): asserts v is T {
   if (v === undefined || v === null) {
     if (message === undefined) {
       message = "Expected non-null or non-undefined value";
     }
     throw new Error(`ASSERT ERROR: ${message}`);
+  }
+}
+
+export function assert(c: boolean, message?: string) {
+  if (!c) {
+    if (message === undefined) {
+      message = "(no message)";
+    }
+    throw new Error(`Assertion failed: ${message}`);
   }
 }
 

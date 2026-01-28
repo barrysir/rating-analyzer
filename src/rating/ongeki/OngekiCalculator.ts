@@ -2,7 +2,7 @@ import type { ChartId } from "../chartdb/ChartDb";
 import type { AgeFrameSnapshot } from "../frames/AgeFrame";
 import { BestFrame, type UndoScore as BestUndo, type BestFrameSnapshot } from "../frames/BestFrame";
 import { OngekiRecentFrame, type UndoScore as RecentUndo } from "../frames/OngekiRecentFrame";
-import { lerp } from "../utils";
+import { lerp, ObjectAtLeast } from "../utils";
 import type { OngekiChartDb } from "./OngekiChartDb";
 
 const technicalBonusLerp: [number, number][] = [
@@ -108,7 +108,9 @@ export class OngekiCalculator {
     this.recent.loadSnapshot(snapshot.recent);
   }
 
-  addScore(score: { points: number; id: number; chart: ChartId }): CalcResult | null {
+  addScore(
+    score: ObjectAtLeast<{ points: number; id: number; chart: ChartId }>,
+  ): CalcResult | null {
     const chartData = this.db.getChart(score.chart);
     if (chartData === null) {
       return null;
